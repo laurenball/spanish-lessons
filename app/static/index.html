@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Español del día</title>
+<style>
+:root {
+  --bg: #f7f3ec; --card: #fffdf9; --ink: #2b2620; --muted: #7a7064; --line: #e6dfd3;
+  --accent: #2f6f8f; --accent-soft: #dcebf2; --porteno: #75aadb; --mark: #ffe08a; --mark-ink: #3b2f00;
+  --ok: #2e7d4f; --bad: #b3412e; --lunf: #8a4fb3;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1b1916; --card: #24211d; --ink: #ece6dc; --muted: #a39887; --line: #3a352e;
+    --accent: #7fc0e0; --accent-soft: #23343d; --porteno: #8fbfe8; --mark: #6b5514; --mark-ink: #fff3c9;
+    --ok: #6fcf97; --bad: #f08a76; --lunf: #c79be6;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; }
+.wrap { max-width: 760px; margin: 0 auto; padding: 20px 16px 80px; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.brand { font-weight: 700; letter-spacing: .02em; }
+.brand span { color: var(--porteno); }
+nav button { background: none; border: 0; color: var(--muted); font: inherit; padding: 6px 10px; border-radius: 8px; cursor: pointer; }
+nav button.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; margin-bottom: 16px; }
+h1 { font: 600 28px/1.2 "Iowan Old Style", Georgia, serif; margin: 0 0 6px; }
+h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 12px; }
+.date { color: var(--muted); font-size: 14px; }
+.scene { font-style: italic; color: var(--muted); margin: 10px 0 0; }
+.tools { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.btn { border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-size: 14px;
+  padding: 6px 12px; border-radius: 999px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.btn.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.hint { font-size: 13px; color: var(--muted); }
+
+.line { display: grid; grid-template-columns: 74px 1fr; gap: 4px 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.line:first-child { border-top: 0; }
+.who { font-size: 13px; font-weight: 600; padding-top: 4px; }
+.who.rioplatense { color: var(--porteno); }
+.who small { display: block; font-weight: 400; color: var(--muted); font-size: 11px; }
+.text { font: 19px/1.6 "Iowan Old Style", Georgia, serif; }
+.w { cursor: pointer; border-radius: 3px; transition: background .1s; }
+.w:hover { background: var(--accent-soft); }
+.w.marked { background: var(--mark); color: var(--mark-ink); }
+.w.lunf-hi { text-decoration: underline dotted var(--lunf); text-underline-offset: 4px; }
+.extra { grid-column: 2; font-size: 14px; color: var(--muted); display: none; }
+.extra.show { display: block; }
+.extra b { color: var(--ink); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; margin-right: 4px; }
+.lbtns { grid-column: 2; display: flex; gap: 6px; }
+.lbtns button { border: 0; background: none; color: var(--muted); font-size: 12px; cursor: pointer; padding: 2px 6px; border-radius: 6px; }
+.lbtns button:hover { background: var(--accent-soft); color: var(--accent); }
+
+#pop { position: absolute; z-index: 10; max-width: 320px; background: var(--card); border: 1px solid var(--line);
+  border-radius: 12px; padding: 12px 14px; box-shadow: 0 8px 30px rgba(0,0,0,.18); font-size: 14px; display: none; }
+#pop .t { font: 600 18px Georgia, serif; }
+#pop .m { margin: 4px 0; }
+#pop .n { color: var(--muted); }
+#pop .acts { margin-top: 8px; display: flex; gap: 6px; }
+.tag { display: inline-block; font-size: 11px; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); margin-left: 6px; vertical-align: middle; }
+.tag.lunfardo { background: color-mix(in srgb, var(--lunf) 18%, transparent); color: var(--lunf); }
+.tag.rioplatense { background: color-mix(in srgb, var(--porteno) 22%, transparent); color: var(--porteno); }
+#phraseBtn { position: absolute; z-index: 9; display: none; }
+
+.lunf { border-left: 3px solid var(--lunf); padding: 4px 0 4px 14px; margin-bottom: 14px; }
+.lunf .t { font: 600 20px Georgia, serif; }
+.lunf div { font-size: 15px; }
+.q { margin-bottom: 16px; }
+.q p { margin: 0 0 6px; font-weight: 600; }
+.opt { display: block; width: 100%; text-align: left; margin: 4px 0; border-radius: 10px; }
+.opt.right { border-color: var(--ok); color: var(--ok); }
+.opt.wrong { border-color: var(--bad); color: var(--bad); }
+.explain { font-size: 14px; color: var(--muted); }
+textarea { width: 100%; min-height: 90px; font: 17px/1.5 Georgia, serif; padding: 10px 12px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--bg); color: var(--ink); resize: vertical; }
+.fb p { margin: 8px 0; }
+.fb .note { font-size: 14px; padding: 6px 0; border-top: 1px dashed var(--line); }
+del { color: var(--bad); } ins { color: var(--ok); text-decoration: none; }
+
+table { width: 100%; border-collapse: collapse; font-size: 15px; }
+td, th { text-align: left; padding: 8px 6px; border-top: 1px solid var(--line); vertical-align: top; }
+th { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; border: 0; }
+td .ctx { font-size: 13px; color: var(--muted); font-style: italic; }
+tr.known td { opacity: .5; }
+input[type=search] { font: inherit; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.arch a { display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.arch a:hover .tt { color: var(--accent); }
+.stats { display: flex; gap: 24px; flex-wrap: wrap; }
+.stats div b { display: block; font-size: 26px; font-variant-numeric: tabular-nums; }
+.stats div { color: var(--muted); font-size: 13px; }
+.spinner { text-align: center; padding: 60px 0; color: var(--muted); }
+.spinner .dot { display: inline-block; width: 10px; height: 10px; margin: 0 3px; border-radius: 50%; background: var(--porteno); animation: b 1.2s infinite; }
+.spinner .dot:nth-child(2) { animation-delay: .2s } .spinner .dot:nth-child(3) { animation-delay: .4s }
+@keyframes b { 0%,80%,100% { opacity: .2 } 40% { opacity: 1 } }
+@media (max-width: 560px) { .line { grid-template-columns: 1fr; } .extra, .lbtns { grid-column: 1; } .who small { display: inline; margin-left: 6px; } }
+#speechBar { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 20; display: none;
+  gap: 6px; padding: 6px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); box-shadow: 0 6px 24px rgba(0,0,0,.18); }
+#speechBar.show { display: flex; }
+body.novoice #playAll, body.novoice [data-act="say"] { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">Español <span>del día</span></div>
+    <nav>
+      <button data-tab="hoy" class="on">Hoy</button>
+      <button data-tab="palabras">Mis palabras</button>
+      <button data-tab="archivo">Archivo</button>
+    </nav>
+  </header>
+  <main id="main"></main>
+</div>
+<div id="pop"></div>
+<div id="speechBar"><button class="btn" id="spPause">⏸ Pause</button><button class="btn" id="spStop">⏹ Stop</button></div>
+<button id="phraseBtn" class="btn primary">No entiendo esta frase</button>
+
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const api = async (path, body) => {
+  const r = await fetch(path, body ? { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body) } : {});
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+};
+const norm = t => t.trim().toLowerCase()
+  .replace(/^[¿¡"'“”«»(\[]+|[?!.,;:"'“”«»)\]…]+$/g, '').replace(/\s+/g, ' ');
+const WORD = /[\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*/gu;
+
+let S = { tab: 'hoy', date: null, data: null, marks: new Set(), gloss: new Map(), quiz: {}, showEN: false, showNeutral: false, hiLunf: false };
+
+// ------------------------------------------------------------------ tabs
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => go(b.dataset.tab));
+function go(tab, date) {
+  S.tab = tab;
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  hidePop();
+  if (tab === 'hoy') loadLesson(date || null);
+  if (tab === 'palabras') loadWords();
+  if (tab === 'archivo') loadArchive();
+}
+
+// ------------------------------------------------------------------ lesson
+async function loadLesson(date) {
+  const main = $('#main');
+  const d = await api('/api/lesson' + (date ? '?date=' + date : ''));
+  if (d.status === 'generating') {
+    main.innerHTML = `<div class="card spinner"><div><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+      <p>Juli y Mateo están preparando la charla de hoy…<br><span class="hint">Tarda uno o dos minutos.</span></p></div>`;
+    setTimeout(() => S.tab === 'hoy' && loadLesson(date), 5000);
+    return;
+  }
+  if (d.status === 'error') {
+    main.innerHTML = `<div class="card"><h2>Uy, algo salió mal</h2><p>${esc(d.error)}</p><button class="btn" onclick="loadLesson()">Reintentar</button></div>`;
+    return;
+  }
+  S.data = d; S.date = d.lesson.date; S.marks = new Set(d.marks); S.quiz = {};
+  S.gloss = new Map(d.lesson.glossary.map(g => [norm(g.term), g]));
+  document.body.classList.toggle('novoice', d.voice === 'none');
+  renderLesson();
+}
+
+function renderLesson() {
+  const L = S.data.lesson;
+  const dateStr = new Date(S.date.slice(0, 10) + 'T12:00').toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const lunfTerms = lunfTermsNow();
+  $('#main').innerHTML = `
+    <div class="card">
+      <div class="date">${esc(dateStr)}${S.date.length > 10 ? ' · charla extra #' + S.date.slice(11) : ''}</div>
+      <h1>${esc(L.title)}</h1>
+      <p class="scene">${esc(L.scene)}</p>
+      <div class="tools">
+        <button class="btn" id="playAll">🔊 Escuchar todo</button>
+        <button class="btn ${S.showNeutral ? 'on' : ''}" id="tN">Neutral</button>
+        <button class="btn ${S.showEN ? 'on' : ''}" id="tE">English</button>
+        <button class="btn ${S.hiLunf ? 'on' : ''}" id="tL">Resaltar lunfardo</button>
+      </div>
+      <p class="hint" style="margin:12px 0 0">Tocá una palabra que no conocés para marcarla. Seleccioná varias para preguntar por una frase entera.</p>
+    </div>
+    <div class="card" id="dialogue">${L.lines.map((l, i) => lineHTML(l, i, lunfTerms)).join('')}</div>
+    ${L.lunfardo_del_dia?.length ? `<div class="card"><h2>Lunfardo del día</h2>${L.lunfardo_del_dia.map(x => `
+      <div class="lunf"><div class="t">${esc(x.term)} <span class="tag lunfardo">${esc(x.rudeness?.split(/[ —-]/)[0] || '')}</span></div>
+      <div>${esc(x.meaning)}</div><div class="hint">${esc(x.origin)}</div>
+      <div style="font-style:italic;margin-top:4px">«${esc(x.example)}»</div><div class="hint">${esc(x.rudeness)}</div></div>`).join('')}</div>` : ''}
+    ${L.grammar_note ? `<div class="card"><h2>Gramática · ${esc(L.grammar_note.title)}</h2><div style="white-space:pre-line">${esc(L.grammar_note.body)}</div></div>` : ''}
+    <div class="card"><h2>¿Entendiste?</h2>${(L.questions || []).map((q, i) => `
+      <div class="q" data-q="${i}"><p>${i + 1}. ${esc(q.q)}</p>
+      ${q.options.map((o, j) => `<button class="btn opt" data-q="${i}" data-o="${j}">${esc(o)}</button>`).join('')}
+      <div class="explain"></div></div>`).join('')}</div>
+    <div class="card"><h2>Escribí un poquito</h2>
+      <p style="margin-top:0">${esc(L.writing?.prompt)}</p><p class="hint">${esc(L.writing?.hint)}</p>
+      <textarea id="ans" placeholder="Escribí acá…">${esc(S.data.writing?.answer || '')}</textarea>
+      <div class="tools"><button class="btn primary" id="sendW">Corregir</button></div>
+      <div class="fb" id="fb"></div></div>
+    <div class="card" id="finish"></div>`;
+
+  $('#tN').onclick = () => { S.showNeutral = !S.showNeutral; renderLesson(); };
+  $('#tE').onclick = () => { S.showEN = !S.showEN; renderLesson(); };
+  $('#tL').onclick = () => { S.hiLunf = !S.hiLunf; renderLesson(); };
+  $('#playAll').onclick = () => playLines(L.lines.map((_, i) => i));
+  document.querySelectorAll('.w').forEach(w => w.onclick = e => clickWord(e, w));
+  document.querySelectorAll('[data-act]').forEach(b => b.onclick = () => lineAction(b));
+  document.querySelectorAll('.opt').forEach(b => b.onclick = () => answer(+b.dataset.q, +b.dataset.o));
+  $('#sendW').onclick = sendWriting;
+  if (S.data.writing?.feedback) showFeedback(JSON.parse(S.data.writing.feedback), S.data.writing.answer);
+  renderFinish();
+}
+
+function lunfTermsNow() { return new Set([...S.gloss.values()].filter(g => g.register === 'lunfardo').map(g => norm(g.term))); }
+function lineHTML(l, i, lunfTerms) {
+  const marked = [...S.marks].filter(k => k.includes(' ')).map(k => [l.text.toLowerCase().indexOf(k), k]).filter(([at]) => at >= 0)
+    .map(([at, k]) => [at, at + k.length, k]);
+  const rp = l.variety === 'rioplatense';
+  // find multi-word glossary phrases inside this line
+  const phrases = [...S.gloss.values()].filter(g => g.term.trim().includes(' '));
+  const lower = l.text.toLowerCase();
+  const ranges = [];
+  for (const g of phrases) {
+    const idx = lower.indexOf(g.term.trim().toLowerCase());
+    if (idx >= 0) ranges.push([idx, idx + g.term.trim().length, norm(g.term)]);
+  }
+  let html = '', last = 0;
+  for (const m of l.text.matchAll(WORD)) {
+    html += esc(l.text.slice(last, m.index));
+    const r = ranges.find(([a, b]) => m.index >= a && m.index < b);
+    const key = r ? r[2] : norm(m[0]);
+    const ph = marked.find(([a, b]) => m.index >= a && m.index < b);
+    const cls = ['w', S.marks.has(key) || ph ? 'marked' : '', S.hiLunf && (lunfTerms.has(key) || lunfTerms.has(norm(m[0]))) ? 'lunf-hi' : ''].join(' ');
+    html += `<span class="${cls}" data-key="${esc(key)}" data-phrase="${ph ? esc(ph[2]) : ''}" data-word="${esc(m[0])}" data-line="${i}">${esc(m[0])}</span>`;
+    last = m.index + m[0].length;
+  }
+  html += esc(l.text.slice(last));
+  return `<div class="line">
+    <div class="who ${rp ? 'rioplatense' : ''}">${esc(l.speaker)}<small>${rp ? 'rioplatense' : 'neutral'}</small></div>
+    <div class="text">${html}</div>
+    ${l.neutral ? `<div class="extra ${S.showNeutral ? 'show' : ''}" id="n${i}"><b>Neutral</b>${esc(l.neutral)}</div>` : ''}
+    <div class="extra ${S.showEN ? 'show' : ''}" id="e${i}"><b>EN</b>${esc(l.en)}</div>
+    <div class="lbtns"><button data-act="say" data-i="${i}">🔊</button>
+      ${l.neutral ? `<button data-act="n" data-i="${i}">neutral</button>` : ''}<button data-act="e" data-i="${i}">EN</button></div>
+  </div>`;
+}
+
+function lineAction(b) {
+  const i = b.dataset.i;
+  if (b.dataset.act === 'say') return playLines([+i]);
+  $('#' + b.dataset.act + i)?.classList.toggle('show');
+}
+
+// ------------------------------------------------------------------ marking + popover
+let downAt = null;
+document.addEventListener('mousedown', e => { downAt = [e.clientX, e.clientY]; });
+async function clickWord(e, el) {
+  e.stopPropagation();
+  if (downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 4) return;  // end of a drag-selection
+  if (window.getSelection().toString().trim().includes(' ')) return;
+  const key = el.dataset.key;
+  const line = S.data.lesson.lines[el.dataset.line];
+  const g = S.gloss.get(key);
+  const term = g ? g.term : el.dataset.word;
+  if (S.marks.has(key)) { return showPop(el, term, g, key, line.text, true); }
+  S.marks.add(key); refreshMarks();
+  await api('/api/mark', { date: S.date, term, kind: term.includes(' ') ? 'phrase' : 'word', context: line.text,
+    meaning: g?.meaning, register: g?.register, note: g?.note });
+  renderFinish();
+  showPop(el, term, g, key, line.text, false);
+}
+
+async function showPop(el, term, g, key, context, already) {
+  const pop = $('#pop');
+  const body = info => `<div class="t">${esc(term)}${info?.register ? `<span class="tag ${esc(info.register)}">${esc(info.register)}</span>` : ''}</div>
+    ${info ? `<div class="m">${esc(info.meaning)}</div>${info.base_form ? `<div class="n">→ ${esc(info.base_form)}</div>` : ''}<div class="n">${esc(info.note || '')}</div>` : '<div class="n">Buscando…</div>'}
+    <div class="acts"><button class="btn" id="unmark">${already ? 'Desmarcar' : 'Ups, sí la sé'}</button><button class="btn" id="closePop">Listo</button></div>`;
+  pop.innerHTML = body(g);
+  place(pop, el);
+  const wire = () => {
+    $('#unmark').onclick = async () => { S.marks.delete(key); refreshMarks(); hidePop(); await api('/api/unmark', { date: S.date, term }); renderFinish(); };
+    $('#closePop').onclick = hidePop;
+  };
+  wire();
+  if (!g) {
+    try {
+      const info = await api('/api/explain', { term, context });
+      S.gloss.set(key, { term, ...info });
+      if (pop.style.display === 'block') { pop.innerHTML = body(info); wire(); }
+      api('/api/update_word', { term, meaning: info.meaning, register: info.register, note: [info.base_form && '→ ' + info.base_form, info.note].filter(Boolean).join(' · ') });
+    } catch (err) { pop.querySelector('.n').textContent = 'No pude buscarla: ' + err.message; }
+  }
+}
+
+function place(pop, el) {
+  const r = el.getBoundingClientRect();
+  pop.style.display = 'block';
+  const w = pop.offsetWidth;
+  pop.style.left = Math.max(8, Math.min(window.scrollX + r.left, window.scrollX + innerWidth - w - 8)) + 'px';
+  pop.style.top = (window.scrollY + r.bottom + 8) + 'px';
+}
+function hidePop() { $('#pop').style.display = 'none'; $('#phraseBtn').style.display = 'none'; }
+document.addEventListener('click', e => { if (!e.target.closest('#pop') && !e.target.closest('#phraseBtn')) hidePop(); });
+function refreshMarks() {
+  document.querySelectorAll('.w').forEach(w => w.classList.toggle('marked', S.marks.has(w.dataset.key) || S.marks.has(w.dataset.phrase)));
+}
+
+// phrase selection
+document.addEventListener('mouseup', e => {
+  if (e.target.closest('#pop') || e.target.closest('#phraseBtn')) return;
+  setTimeout(() => {
+    const sel = window.getSelection();
+    const txt = sel.toString().trim().replace(/\s+/g, ' ');
+    if (!txt.includes(' ') || !sel.rangeCount) return;
+    const node = sel.anchorNode?.parentElement?.closest('.text');
+    if (!node) return;
+    const lineIdx = node.querySelector('.w')?.dataset.line;
+    const btn = $('#phraseBtn');
+    const r = sel.getRangeAt(0).getBoundingClientRect();
+    btn.style.display = 'block';
+    btn.style.left = (window.scrollX + r.left) + 'px';
+    btn.style.top = (window.scrollY + r.bottom + 6) + 'px';
+    btn.onclick = async ev => {
+      ev.stopPropagation();
+      btn.style.display = 'none';
+      const term = txt.replace(/^[¿¡"'“”«»(]+|[?!.,;:"'“”«»)…]+$/g, '');
+      const key = norm(term), context = S.data.lesson.lines[lineIdx].text;
+      S.marks.add(key);
+      await api('/api/mark', { date: S.date, term, kind: 'phrase', context });
+      const anchor = sel.anchorNode.parentElement.closest('.w') || node;
+      sel.removeAllRanges();
+      const line = S.data.lesson.lines[lineIdx];
+      node.innerHTML = new DOMParser().parseFromString(lineHTML(line, +lineIdx, lunfTermsNow()), 'text/html').querySelector('.text').innerHTML;
+      node.querySelectorAll('.w').forEach(w => w.onclick = e => clickWord(e, w));
+      renderFinish();
+      showPop(node.querySelector(`.w[data-phrase="${CSS.escape(key)}"]`) || anchor, term, null, key, context, false);
+    };
+  }, 10);
+});
+
+// ------------------------------------------------------------------ speech
+let voices = [];
+const loadVoices = () => voices = speechSynthesis.getVoices().filter(v => v.lang.startsWith('es'));
+speechSynthesis.onvoiceschanged = loadVoices; loadVoices();
+// pause / resume / stop while the voice is reading; best-quality voices first (Premium, then Enhanced)
+const quality = v => /Premium/i.test(v.name) ? 0 : /Enhanced/i.test(v.name) ? 1 : 2;
+function sortVoices() { voices.sort((a, b) => quality(a) - quality(b)); }
+speechSynthesis.addEventListener('voiceschanged', sortVoices); sortVoices();
+const spBar = document.getElementById('speechBar'), spPause = document.getElementById('spPause');
+spPause.onclick = () => {
+  if (cur) { cur.paused ? cur.play() : cur.pause(); return; }
+  if (speechSynthesis.paused) speechSynthesis.resume(); else speechSynthesis.pause();
+};
+document.getElementById('spStop').onclick = () => stopAudio();
+setInterval(() => {
+  const paused = cur ? cur.paused : speechSynthesis.paused;
+  spBar.classList.toggle('show', !!cur || speechSynthesis.speaking || speechSynthesis.paused);
+  spPause.textContent = paused ? '▶ Resume' : '⏸ Pause';
+}, 250);
+function pickVoice(l) {
+  const prefs = l.variety === 'rioplatense' ? ['es-AR', 'es-UY', 'es-MX', 'es-US', 'es-ES'] : ['es-MX', 'es-US', 'es-419', 'es-ES'];
+  const female = /Juli|Caro/.test(l.speaker);
+  for (const p of prefs) {
+    const vs = voices.filter(v => v.lang.replace('_', '-') === p);
+    if (vs.length) return vs.find(v => female === /Paulina|Mónica|Flo|Sandy|Shelley|Grandma|Isabela|Elena/.test(v.name)) || vs[0];
+  }
+  return voices[0];
+}
+function utter(l) { const u = new SpeechSynthesisUtterance(l.text); u.voice = pickVoice(l); u.lang = u.voice?.lang || 'es'; u.rate = .92; return u; }
+// Whole lines play from the audio files made with the lesson (voice "kokoro"); a line without a file uses the
+// browser's voice ("mac"); voice "none" turns line audio off. Single words always use the browser's voice.
+let cur = null, queue = [];
+function stopAudio() { queue = []; if (cur) { cur.onended = cur.onerror = null; cur.pause(); cur = null; } speechSynthesis.cancel(); }
+function playLines(idx) { if (S.data.voice === 'none') return; stopAudio(); queue = idx.slice(); playNext(); }
+function playNext() {
+  cur = null;
+  if (!queue.length) return;
+  const i = queue.shift(), line = S.data.lesson.lines[i];
+  let fellBack = false;
+  const browserVoice = () => { if (fellBack) return; fellBack = true; cur = null; const u = utter(line); u.onend = playNext; speechSynthesis.speak(u); };
+  if (!S.data.audio?.[i]) return browserVoice();
+  const a = cur = new Audio(`/audio/${encodeURIComponent(S.date)}/${i}.wav`);
+  a.playbackRate = 1;
+  a.onended = playNext;
+  a.onerror = () => { if (cur === a) browserVoice(); };
+  a.play().catch(() => { if (cur === a) browserVoice(); });
+}
+
+// ------------------------------------------------------------------ quiz + writing
+function answer(qi, oi) {
+  if (S.quiz[qi] !== undefined) return;
+  const q = S.data.lesson.questions[qi];
+  S.quiz[qi] = oi === q.answer;
+  const box = $(`.q[data-q="${qi}"]`);
+  box.querySelectorAll('.opt').forEach((b, j) => { if (j === q.answer) b.classList.add('right'); else if (j === oi) b.classList.add('wrong'); });
+  box.querySelector('.explain').textContent = (oi === q.answer ? '¡Bien! ' : 'Casi. ') + (q.explain || '');
+  renderFinish();
+}
+
+async function sendWriting() {
+  const ans = $('#ans').value.trim();
+  if (!ans) return;
+  $('#sendW').disabled = true; $('#fb').innerHTML = '<p class="hint">Corrigiendo…</p>';
+  try {
+    const fb = await api('/api/writing', { date: S.date, prompt: S.data.lesson.writing.prompt, answer: ans });
+    S.data.writing = { answer: ans, feedback: JSON.stringify(fb) };
+    showFeedback(fb, ans);
+  } catch (e) { $('#fb').innerHTML = `<p class="hint">Error: ${esc(e.message)}</p>`; }
+  $('#sendW').disabled = false;
+  renderFinish();
+}
+function showFeedback(fb, ans) {
+  $('#fb').innerHTML = `
+    <p><b>${esc(fb.praise)}</b></p>
+    ${fb.corrected && fb.corrected.trim() !== ans.trim() ? `<p><span class="hint">Corregido:</span><br>${esc(fb.corrected)}</p>` : '<p>Sin errores. 👏</p>'}
+    <p><span class="hint">Como lo diría un porteño:</span><br><i>${esc(fb.porteno)}</i></p>
+    ${(fb.notes || []).map(n => `<div class="note"><del>${esc(n.original)}</del> → <ins>${esc(n.fix)}</ins><br><span class="hint">${esc(n.why)}</span></div>`).join('')}`;
+}
+
+function renderFinish() {
+  const el = $('#finish'); if (!el) return;
+  const words = S.data.meta?.word_count || 1;
+  const n = S.marks.size, qs = S.data.lesson.questions?.length || 0;
+  const right = Object.values(S.quiz).filter(Boolean).length, answered = Object.keys(S.quiz).length;
+  const done = S.data.meta?.completed_at;
+  el.innerHTML = `<h2>Hoy</h2><div class="stats">
+      <div><b>${n}</b>marcadas</div><div><b>${Math.round(100 * n / words)}%</b>desconocidas</div>
+      <div><b>${answered ? right + '/' + qs : '–'}</b>preguntas</div><div><b>${S.data.writing ? '✓' : '–'}</b>escritura</div></div>
+    <div class="tools">${done ? '<span class="hint">✓ Terminada. ¡Nos vemos mañana!</span>' : '<button class="btn primary" id="done">Terminé</button>'}
+      <button class="btn" id="another">☕ Otra charla</button></div>`;
+  $('#another').onclick = async () => {
+    try {
+      if (!done) await api('/api/complete', { date: S.date, quiz_score: answered ? `${right}/${qs}` : null });
+      const r = await api('/api/another', {}); window.scrollTo(0, 0); loadLesson(r.id);
+    } catch (e) { alert(e.message); }
+  };
+  if (!done) $('#done').onclick = async () => {
+    await api('/api/complete', { date: S.date, quiz_score: answered ? `${right}/${qs}` : null });
+    S.data.meta.completed_at = 'now'; renderFinish();
+  };
+}
+
+// ------------------------------------------------------------------ words
+async function loadWords() {
+  const words = await api('/api/words');
+  const main = $('#main');
+  const pending = words.filter(w => !w.known).length;
+  main.innerHTML = `<div class="card"><h2>Mis palabras</h2>
+    <div class="stats"><div><b>${words.length}</b>en total</div><div><b>${pending}</b>practicando</div><div><b>${words.length - pending}</b>aprendidas</div></div>
+    <div class="tools"><input type="search" id="q" placeholder="Buscar…">
+      <button class="btn on" data-f="pend">Practicando</button><button class="btn" data-f="all">Todas</button>
+      <a class="btn" href="/api/export.csv">Exportar para Anki</a></div>
+    <p class="hint">Las palabras que estás practicando vuelven a aparecer en las próximas charlas. Marcalas como aprendidas cuando ya las tengas.</p></div>
+    <div class="card"><table><thead><tr><th>Palabra</th><th>Significado</th><th></th></tr></thead><tbody id="wl"></tbody></table></div>`;
+  let filter = 'pend';
+  const draw = () => {
+    const q = norm($('#q').value || '');
+    $('#wl').innerHTML = words.filter(w => (filter === 'all' || !w.known) && (!q || w.norm.includes(q) || (w.meaning || '').toLowerCase().includes(q)))
+      .map(w => `<tr class="${w.known ? 'known' : ''}"><td><b>${esc(w.term)}</b>${w.register ? `<span class="tag ${esc(w.register)}">${esc(w.register)}</span>` : ''}
+        <div class="ctx">«${esc(w.context)}»</div></td>
+        <td>${esc(w.meaning || '')}<div class="ctx">${esc(w.note || '')}</div><div class="hint">×${w.times_marked} · visto de nuevo ${w.times_reused}×</div></td>
+        <td><button class="btn" data-id="${w.id}" data-k="${w.known ? 0 : 1}">${w.known ? 'Repasar' : 'Aprendida ✓'}</button></td></tr>`).join('')
+      || '<tr><td colspan="3" class="hint">Nada por acá todavía.</td></tr>';
+    document.querySelectorAll('#wl [data-id]').forEach(b => b.onclick = async () => {
+      await api('/api/known', { id: +b.dataset.id, known: +b.dataset.k });
+      words.find(w => w.id === +b.dataset.id).known = +b.dataset.k; draw();
+    });
+  };
+  $('#q').oninput = draw;
+  document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => {
+    filter = b.dataset.f; document.querySelectorAll('[data-f]').forEach(x => x.classList.toggle('on', x === b)); draw();
+  });
+  draw();
+}
+
+// ------------------------------------------------------------------ archive
+async function loadArchive() {
+  const ls = await api('/api/lessons');
+  $('#main').innerHTML = `<div class="card arch"><h2>Archivo</h2>${ls.map(l => `
+    <a href="#" data-d="${l.date}"><span><span class="tt">${esc(l.title)}</span><br><span class="hint">${esc(l.date)}</span></span>
+    <span class="hint" style="text-align:right">${l.marked} marcadas${l.quiz_score ? '<br>' + esc(l.quiz_score) : ''}${l.completed_at ? ' ✓' : ''}</span></a>`).join('')
+    || '<p class="hint">Todavía no hay charlas.</p>'}</div>`;
+  document.querySelectorAll('[data-d]').forEach(a => a.onclick = e => { e.preventDefault(); go('hoy', a.dataset.d); });
+}
+
+go('hoy');
+</script>
+</body>
+</html>
