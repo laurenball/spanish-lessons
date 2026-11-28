@@ -1,4 +1,4 @@
-# Español del día
+# Spanish lessons
 
 This is a small project I built to help with learning a new language. It gives you a new lesson every day,
 using conversation to teach you the language in the context of how it is actually used, as well as key
@@ -7,7 +7,7 @@ both reading and listening, with the English translation close by to keep you mo
 which keeps the cognitive load manageable for everyday use. You can click on any word or highlight any
 phrase to see its meaning and any context you need.
 
-This app is for learning Spanish, focusing on the Argentinian (Rioplatense) dialect and including Mexican
+The app, *Español del día*, is for learning Spanish, focusing on the Argentinian (Rioplatense) dialect and including Mexican
 Spanish, as well as neutral Spanish.
 
 **How it works, briefly:** each morning a background job on your Mac asks Claude to write the day's
@@ -139,8 +139,8 @@ flowchart LR
 ### Install
 
 ```sh
-git clone https://github.com/laurenball/espanol-del-dia.git
-cd espanol-del-dia
+git clone https://github.com/laurenball/spanish-lessons.git
+cd spanish-lessons
 cp config.example.json config.json    # optional: reminder times, voice, models
 ./setup.sh
 ```
