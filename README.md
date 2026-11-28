@@ -61,14 +61,14 @@ how rude they are, so you know when you can use them.
 A short grammar note about a structure that appeared in that day's conversation, and two comprehension
 questions.
 
-<img src="docs/screenshots/grammar-questions.png" width="720" alt="A grammar note about causal 'que', followed by two multiple-choice comprehension questions in Spanish">
+<img src="docs/screenshots/grammar-questions.png" width="720" alt="A grammar note about causal 'que', followed by two answered comprehension questions in Spanish">
 
 ### Writing
 
 A small writing task tied to the story, usually replying to one of the characters. It's corrected with
 short explanations of each change, and shows how a porteño friend would say the same thing.
 
-<img src="docs/screenshots/writing.png" width="720" alt="A writing task: write a short message to Caro, with hints">
+<img src="docs/screenshots/writing.png" width="720" alt="A short message to Caro, corrected, with how a porteño would say it and an explanation of each change">
 
 ### Your words, and the next lesson
 
@@ -133,7 +133,7 @@ flowchart LR
 
 - A **Mac**. The reminders, background jobs and fallback voices are macOS features.
 - **Python 3.10 or newer** (`python3 --version`).
-- **[Claude Code](https://docs.claude.com/en/docs/claude-code)**, logged in (see below).
+- **Claude Code**, logged in with a Claude subscription (see [Claude](#claude) below).
 - For the default voice: **[Homebrew](https://brew.sh)** and about 1.5 GB of disk space.
   [uv](https://docs.astral.sh/uv/) is used if you have it.
 
@@ -150,17 +150,12 @@ cp config.example.json config.json    # optional: reminder times, voice, models
 **http://localhost:8642**, and the morning check. The first lesson takes a minute or two to write.
 `./uninstall.sh` stops the background jobs; your data stays in `data/`.
 
-### Claude: subscription or API key
+### Claude
 
-Every lesson, word explanation and writing check is one request to Claude, made through Claude Code.
-
-- **Recommended: a Claude subscription (Pro or Max).** Run `claude` once and log in with your claude.ai
-  account. Requests then count towards your plan's usage, with no extra cost.
-- **An Anthropic API key costs money for every request.** Claude Code also works with an
-  `ANTHROPIC_API_KEY`, which is billed per use by the Anthropic API, separately from any subscription. A
-  lesson every day plus every word you click adds up, so use a key only if you don't have a subscription, and
-  watch your usage in the [Anthropic console](https://console.anthropic.com). If you have both, make sure
-  `ANTHROPIC_API_KEY` isn't set where the app runs, or Claude Code will use the key instead of your plan.
+Lessons are written by Claude through Claude Code, using your Claude subscription (Pro or Max): run
+`claude` once and log in. Each lesson, explanation and writing check counts towards your plan's usage, with
+no extra cost. Claude Code can also run on an API key, but that's billed for every request, so it isn't
+recommended for daily use.
 
 `lesson_model` (empty means your Claude Code default) and `quick_model` (used for word explanations) are set
 in `config.json`. To use a different model provider, replace `ask_claude()` in `app/core.py`, the only place

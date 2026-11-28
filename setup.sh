@@ -11,11 +11,11 @@ python3 -c 'import sys; sys.exit(sys.version_info < (3, 10))' || { echo "Python 
 
 CLAUDE="$(setting claude_path)"
 if ! [ -x "$CLAUDE" ] && ! command -v "$CLAUDE" >/dev/null; then
-  echo "Claude Code wasn't found. Install it (https://docs.claude.com/en/docs/claude-code), run 'claude' once"
+  echo "Claude Code wasn't found. Install it, run 'claude' once"
   echo "to log in, or set \"claude_path\" in config.json."
   exit 1
 fi
-echo "Claude Code: $CLAUDE (lessons use whatever it's logged in with; see the README on subscription vs API key)"
+echo "Claude Code: $CLAUDE (lessons use the account it's logged in with)"
 
 if [ "$(setting voice)" = kokoro ]; then
   ./tts/setup.sh
