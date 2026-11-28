@@ -17,7 +17,8 @@ page on your own computer. Your words and progress stay on your Mac. You can set
 commands: see [How it works](#how-it-works) and [Set it up on your own computer](#set-it-up-on-your-own-computer).
 
 I've also built a similar app for a beginner learning **Chinese**, which includes teaching commonly used
-phrases from ancient texts that most people know and use in everyday life (repository coming soon).
+phrases from ancient texts that most people know and use in everyday life:
+[chinese-lessons](https://github.com/laurenball/chinese-lessons).
 
 ---
 
