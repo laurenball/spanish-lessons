@@ -179,7 +179,7 @@ LESSON_SHAPE = """{
     {"term": "exact word or multi-word expression as it appears in the text", "meaning": "English meaning in this context", "register": "neutral|rioplatense|lunfardo|coloquial|mexicano", "note": "short usage note, optional"}
   ],
   "lunfardo_del_dia": [
-    {"term": "...", "meaning": "...", "origin": "etymology / where it comes from", "example": "another example sentence", "rudeness": "neutral|informal|vulgar — plus a short note on when it's ok"}
+    {"term": "...", "meaning": "...", "origin": "etymology / where it comes from", "example": "another example sentence", "example_en": "natural English translation of the example", "rudeness": "neutral|informal|vulgar — plus a short note on when it's ok"}
   ],
   "grammar_note": {"title": "...", "body": "short explanation in English with Spanish examples (voseo, a tense, a structure seen in the text)"},
   "questions": [
