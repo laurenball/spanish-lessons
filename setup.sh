@@ -83,9 +83,17 @@ auth() { "$CLAUDE" auth status </dev/null 2>/dev/null | "$PY" -c "import json,sy
 if [ "$(auth loggedIn)" != True ]; then
   bold "Log in to Claude"
   echo "A browser window will open. Log in with the Claude account that has your subscription."
-  "$CLAUDE" auth login --claudeai
+  "$CLAUDE" auth login --claudeai || true
 fi
-[ "$(auth loggedIn)" = True ] || { echo "Not logged in to Claude yet. Run ./setup.sh again to try once more."; exit 1; }
+if [ "$(auth loggedIn)" != True ]; then
+  echo
+  echo "The login didn't finish. You can log in another way:"
+  echo "  1. Paste this and press Return:  $CLAUDE"
+  echo "  2. Follow the steps to log in with your Claude account."
+  echo "  3. When it's done, type /exit and press Return."
+  echo "Then run the install line again; it continues from here."
+  exit 1
+fi
 if [ "$(auth authMethod)" != claude.ai ]; then
   echo "⚠️  Claude Code is logged in with an API account, which is billed per use."
   echo "   To use your Claude subscription instead (no extra cost), run:  $CLAUDE auth login --claudeai"
