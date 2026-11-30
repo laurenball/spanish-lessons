@@ -11,7 +11,7 @@ reads the same input and writes the same files:
               "lines": [{"speaker": "…", "text": "…"}, …]}
     output   <out_dir>/<line index>.wav  (24 kHz mono)
 
-    tts/.venv/bin/python tts/speak.py --warm <lang> <voice>   downloads the model and that voice, once
+    tts/.venv/bin/python tts/speak.py --warm <lang> <voice>…  downloads the model and those voices, once
 """
 import json
 import sys
@@ -44,10 +44,11 @@ def render(lang: str, request: dict, out: Path) -> int:
 
 def main():
     args = sys.argv[1:]
-    if len(args) == 3 and args[0] == "--warm":
+    if len(args) >= 3 and args[0] == "--warm":
         pipe = KPipeline(lang_code=args[1], repo_id=REPO)
-        list(pipe("ok", voice=args[2]))
-        print(f"Kokoro ready ({args[1]}, {args[2]})")
+        for voice in args[2:]:
+            list(pipe("ok", voice=voice))
+        print(f"Kokoro ready ({args[1]}: {', '.join(args[2:])})")
     elif len(args) == 2:
         print(render(args[0], json.load(sys.stdin), Path(args[1])), "lines")
     else:

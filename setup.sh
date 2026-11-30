@@ -6,7 +6,6 @@ set -euo pipefail
 
 APP_NAME="Español del día"
 KOKORO_LANG=e              # Kokoro language code (e = Spanish, z = Mandarin)
-KOKORO_WARM_VOICE=ef_dora  # one voice to download up front
 TTS_SETUP_FLAGS=()  # extra flags for tts/setup.sh, e.g. (--chinese)
 
 DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -108,16 +107,28 @@ setting() { (cd app && "$PY" -c "import core; print(core.config()['$1'])"); }
 # ------------------------------------------------------------ Voice
 TTS_DIR="$(cd app && "$PY" -c "import core; print(core.TTS)")"
 VOICE="$(setting voice)"
+warm_voices() {  # download every voice the characters use (lessons run Kokoro offline)
+  local voices
+  read -r -a voices <<<"$(cd app && "$PY" -c "import core; c = core.config()
+print(' '.join(sorted({v[0] for v in c['kokoro_voices'].values()} | {c['kokoro_default'][0]})))")"
+  PHONEMIZER_ESPEAK_LIBRARY="$(brew --prefix)/lib/libespeak-ng.dylib" \
+    "$TTS_DIR/.venv/bin/python" "$TTS_DIR/speak.py" --warm "$KOKORO_LANG" "${voices[@]}" >/dev/null
+}
 install_kokoro() {
   command -v uv >/dev/null || brew install uv
   ./tts/setup.sh ${TTS_SETUP_FLAGS[@]+"${TTS_SETUP_FLAGS[@]}"}
-  PHONEMIZER_ESPEAK_LIBRARY="$(brew --prefix)/lib/libespeak-ng.dylib" \
-    ./tts/.venv/bin/python ./tts/speak.py --warm "$KOKORO_LANG" "$KOKORO_WARM_VOICE"
+  TTS_DIR="$DIR/tts"
+  warm_voices
   set_config voice '"kokoro"'
   echo "✓ Voices: Kokoro"
 }
 if [ -x "$TTS_DIR/.venv/bin/python" ]; then
-  if [ "$VOICE" = kokoro ]; then echo "✓ Voices: Kokoro (already installed)"; else echo "✓ Voices: $VOICE"; fi
+  if [ "$VOICE" = kokoro ]; then
+    if command -v brew >/dev/null; then warm_voices || true; fi
+    echo "✓ Voices: Kokoro (already installed)"
+  else
+    echo "✓ Voices: $VOICE"
+  fi
 elif [ "$VOICE" = none ]; then
   echo "✓ Voices: off"
 elif ! command -v brew >/dev/null; then
