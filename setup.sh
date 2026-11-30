@@ -35,6 +35,43 @@ EOF
 [ "$(uname)" = Darwin ] || { echo "Sorry, this app is for Macs only (it uses macOS reminders and background jobs)."; exit 1; }
 echo "Setting up $APP_NAME. This takes a few minutes the first time."
 
+# ------------------------------------------------------------ Claude Code, logged in (step 2 of the README)
+CLAUDE=""
+for c in "$(command -v claude || true)" "$HOME/.local/bin/claude" /opt/homebrew/bin/claude /usr/local/bin/claude; do
+  [ -n "$c" ] && [ -x "$c" ] && { CLAUDE="$c"; break; }
+done
+claude_steps() {  # claude_steps [install]: what to do, numbered from 1
+  local n=1
+  if [ "${1:-}" = install ]; then
+    echo "  $n. Paste this and press Return to install Claude Code:"
+    echo "       curl -fsSL https://claude.ai/install.sh | bash"
+    n=$((n + 1))
+  fi
+  echo "  $n. Paste this and press Return to start Claude Code:"
+  echo "       ~/.local/bin/claude"
+  echo "     Follow the steps to log in with your Claude account (Pro or Max)."
+  echo "  $((n + 1)). When you reach the chat prompt, type /exit and press Return."
+  echo "Then run the install line again."
+}
+if [ -z "$CLAUDE" ]; then
+  bold "First, install Claude Code and log in"
+  echo "The lessons are written by Claude, through Claude Code, using your Claude subscription."
+  claude_steps install
+  exit 1
+fi
+STATUS="$("$CLAUDE" auth status </dev/null 2>/dev/null || true)"
+if ! grep -q '"loggedIn": *true' <<<"$STATUS"; then
+  bold "First, log in to Claude Code"
+  echo "Claude Code is installed but not logged in."
+  claude_steps
+  exit 1
+fi
+if ! grep -q '"authMethod": *"claude.ai"' <<<"$STATUS"; then
+  echo "⚠️  Claude Code is logged in with an API account, which is billed per use. To use your Claude"
+  echo "   subscription instead (no extra cost), start Claude Code, type /login and choose your Claude account."
+fi
+echo "✓ Claude Code: logged in"
+
 # ------------------------------------------------------------ Homebrew (installs Python and the voice)
 for b in /opt/homebrew/bin/brew /usr/local/bin/brew; do [ -x "$b" ] && eval "$("$b" shellenv)" && break; done
 if ! command -v brew >/dev/null; then
@@ -66,39 +103,7 @@ fi
 export PY
 echo "✓ Python: $("$PY" --version)"
 
-# ------------------------------------------------------------ Claude Code, logged in with a Claude subscription
 setting() { (cd app && "$PY" -c "import core; print(core.config()['$1'])"); }
-CLAUDE="$(setting claude_path)"
-if ! [ -x "$CLAUDE" ] && ! command -v "$CLAUDE" >/dev/null; then
-  bold "Claude Code"
-  echo "The lessons are written by Claude, through Claude Code, using your Claude subscription (Pro or Max)."
-  if ask "Install Claude Code now?"; then
-    curl -fsSL https://claude.ai/install.sh | bash
-    CLAUDE="$HOME/.local/bin/claude"
-  fi
-  [ -x "$CLAUDE" ] || command -v "$CLAUDE" >/dev/null || {
-    echo "Claude Code is needed: https://claude.com/claude-code — then run ./setup.sh again."; exit 1; }
-fi
-auth() { "$CLAUDE" auth status </dev/null 2>/dev/null | "$PY" -c "import json,sys; d=json.load(sys.stdin); print(d.get('$1', ''))" 2>/dev/null || true; }
-if [ "$(auth loggedIn)" != True ]; then
-  bold "Log in to Claude"
-  echo "A browser window will open. Log in with the Claude account that has your subscription."
-  "$CLAUDE" auth login --claudeai || true
-fi
-if [ "$(auth loggedIn)" != True ]; then
-  echo
-  echo "The login didn't finish. You can log in another way:"
-  echo "  1. Paste this and press Return:  $CLAUDE"
-  echo "  2. Follow the steps to log in with your Claude account."
-  echo "  3. When it's done, type /exit and press Return."
-  echo "Then run the install line again; it continues from here."
-  exit 1
-fi
-if [ "$(auth authMethod)" != claude.ai ]; then
-  echo "⚠️  Claude Code is logged in with an API account, which is billed per use."
-  echo "   To use your Claude subscription instead (no extra cost), run:  $CLAUDE auth login --claudeai"
-fi
-echo "✓ Claude Code: logged in ($(auth subscriptionType) plan)"
 
 # ------------------------------------------------------------ Voice
 TTS_DIR="$(cd app && "$PY" -c "import core; print(core.TTS)")"

@@ -27,23 +27,37 @@ moved to Miami, with the Spanish of its Cuban, Venezuelan, Colombian and other c
 
 ## Install it
 
-You need a Mac and a Claude subscription (Pro or Max). The installer takes care of everything else, and asks
-before installing anything. Setup takes about 10 minutes.
+You need a Mac and a Claude subscription (Pro or Max). After you've set up Claude Code (step 2), the installer
+takes care of everything else, and asks before installing anything. Setup takes about 10 minutes.
 
 1. Open **Terminal** (⌘ Space, then type *Terminal*).
-2. Paste this line and press Return:
+2. Install Claude Code and log in. Skip this if you already use Claude Code.
+   - Paste this and press Return:
+
+     ```
+     curl -fsSL https://claude.ai/install.sh | bash
+     ```
+
+   - Then start it with:
+
+     ```
+     ~/.local/bin/claude
+     ```
+
+     Follow the steps to log in with your Claude account. When you reach the chat prompt, type `/exit` and
+     press Return.
+3. Paste this line and press Return:
 
    ```
    curl -fsSL https://raw.githubusercontent.com/laurenball/spanish-lessons/main/get.sh | bash
    ```
 
-3. Follow the prompts. Depending on what's already on your Mac, the installer may:
+4. Follow the prompts. Depending on what's already on your Mac, the installer may:
    - ask for your Mac password, to install Homebrew. The password isn't shown as you type it.
-   - open your browser so you can log in to Claude.
    - offer to download Kokoro (about 1.5 GB), a free, open-source voice model that runs on your Mac. It sounds
      more natural than the Mac's built-in voices, though it still isn't perfect. It's recommended, but you can
      skip it and use the Mac's voices instead, and add it later by running the installer again.
-4. When it's done, your lesson page opens at **http://localhost:8642**. The first lesson takes a minute or two
+5. When it's done, your lesson page opens at **http://localhost:8642**. The first lesson takes a minute or two
    to write.
 
 After that, a reminder offers each day's lesson at 7:00.
