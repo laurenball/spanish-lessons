@@ -13,12 +13,43 @@ Spanish, as well as neutral Spanish.
 **How it works, briefly:** each morning a background job on your Mac asks Claude to write the day's
 lesson as structured data, built around the words you've marked as unknown and the level you've been
 reading at. A local, open-source voice model reads every line aloud, and the lesson opens as a small web
-page on your own computer. Your words and progress stay on your Mac. You can set it up yourself in a few
-commands: see [How it works](#how-it-works) and [Set it up on your own computer](#set-it-up-on-your-own-computer).
+page on your own computer. Your words and progress stay on your Mac. To install it, see
+[Install it](#install-it) below; there's more on [how it works](#how-it-works) further down.
 
 I've also built a similar app for a beginner learning **Chinese**, which includes teaching commonly used
 phrases from ancient texts that most people know and use in everyday life:
 [chinese-lessons](https://github.com/laurenball/chinese-lessons).
+
+I've also built a [Miami edition](https://github.com/laurenball/spanish-lessons-miami) for a beginner who has just
+moved to Miami, with the Spanish of its Cuban, Venezuelan, Colombian and other communities.
+
+---
+
+## Install it
+
+You need a Mac and a Claude subscription (Pro or Max). The installer takes care of everything else, and asks
+before installing anything. Setup takes about 10 minutes.
+
+1. Open **Terminal** (⌘ Space, then type *Terminal*).
+2. Paste this line and press Return:
+
+   ```
+   curl -fsSL https://raw.githubusercontent.com/laurenball/spanish-lessons/main/get.sh | bash
+   ```
+
+3. Follow the prompts. Depending on what's already on your Mac, the installer may:
+   - ask for your Mac password, to install Homebrew. The password isn't shown as you type it.
+   - open your browser so you can log in to Claude.
+   - offer to download Kokoro (about 1.5 GB), a free, open-source voice model that runs on your Mac. It sounds
+     more natural than the Mac's built-in voices, though it still isn't perfect. It's recommended, but you can
+     skip it and use the Mac's voices instead, and add it later by running the installer again.
+4. When it's done, your lesson page opens at **http://localhost:8642**. The first lesson takes a minute or two
+   to write.
+
+After that, a reminder offers each day's lesson at 7:00.
+
+To update, or to retry if something went wrong, run the same line again; your progress is kept. To uninstall,
+run `~/spanish-lessons/uninstall.sh`.
 
 ---
 
@@ -139,32 +170,12 @@ flowchart LR
 | `app/check.py` | The half-hourly background check: writes the morning lesson and shows the reminder |
 | `app/static/index.html` | The whole page, in one file |
 | `tts/speak.py` | Turns lines into audio with Kokoro |
+| `get.sh` | The one-line install: downloads or updates the app, then runs `setup.sh` |
 | `setup.sh`, `install.sh`, `uninstall.sh` | Setup, and turning the background jobs on and off |
 
 ---
 
-## Set it up on your own computer
-
-### What you need
-
-- A **Mac**. The reminders, background jobs and fallback voices are macOS features.
-- **Python 3.10 or newer** (`python3 --version`).
-- **Claude Code**, logged in with a Claude subscription (see [Claude](#claude) below).
-- For the default voice: **[Homebrew](https://brew.sh)** and about 1.5 GB of disk space.
-  [uv](https://docs.astral.sh/uv/) is used if you have it.
-
-### Install
-
-```sh
-git clone https://github.com/laurenball/spanish-lessons.git
-cd spanish-lessons
-cp config.example.json config.json    # optional: reminder times, voice, models
-./setup.sh
-```
-
-`setup.sh` checks the requirements, installs the voice and starts two background jobs: the lesson page at
-**http://localhost:8642**, and the morning check. The first lesson takes a minute or two to write.
-`./uninstall.sh` stops the background jobs; your data stays in `data/`.
+## More details
 
 ### Claude
 

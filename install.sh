@@ -1,10 +1,10 @@
-#!/bin/zsh
+#!/bin/bash
 # Installs two background jobs (launchd):
 #   com.espanol.server — keeps the lesson page running at http://localhost:8642
 #   com.espanol.check  — every 30 min: makes today's lesson, shows the reminder
 set -e
 DIR="$(cd "$(dirname "$0")" && pwd)"
-PY="$(command -v python3)"
+PY="${PY:-$(command -v python3)}"  # setup.sh passes the Python it found
 LA="$HOME/Library/LaunchAgents"
 mkdir -p "$LA" "$DIR/data"
 

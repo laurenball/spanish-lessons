@@ -12,5 +12,15 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m unittest discover -s tests -v
-      - name: Shell scripts parse
-        run: for f in setup.sh install.sh uninstall.sh tts/setup.sh; do bash -n "$f"; done
+
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s tests -v
+
+  scripts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: shellcheck get.sh setup.sh install.sh uninstall.sh tts/setup.sh
