@@ -185,7 +185,7 @@ function renderLesson() {
     </div>
     <div class="card" id="dialogue">${L.lines.map((l, i) => lineHTML(l, i, lunfTerms)).join('')}</div>
     ${L.lunfardo_del_dia?.length ? `<div class="card"><h2>Lunfardo del día</h2>${L.lunfardo_del_dia.map(x => `
-      <div class="lunf"><div class="t">${esc(x.term)} <span class="tag lunfardo">${esc(x.rudeness?.split(/[ —-]/)[0] || '')}</span></div>
+      <div class="lunf"><div class="t">${esc(x.term)} <span class="tag lunfardo">${esc(x.rudeness?.split(/[ :—-]/)[0] || '')}</span></div>
       <div>${esc(x.meaning)}</div><div class="hint">${esc(x.origin)}</div>
       <div style="font-style:italic;margin-top:4px">«${esc(x.example)}»</div>${x.example_en ? `<div class="hint">${esc(x.example_en)}</div>` : ''}<div class="hint">${esc(x.rudeness)}</div></div>`).join('')}</div>` : ''}
     ${L.grammar_note ? `<div class="card"><h2>Gramática · ${esc(L.grammar_note.title)}</h2><div style="white-space:pre-line">${esc(L.grammar_note.body)}</div></div>` : ''}
