@@ -22,8 +22,12 @@ main() {
     curl -fsSL "$url" | tar -xz --strip-components=1 -C "$dir"
   fi
 
-  # Run the installer with the keyboard attached (this script itself arrives through a pipe).
-  exec bash "$dir/setup.sh" </dev/tty
+  # Run the installer with the keyboard attached (this script itself arrives through a pipe). Use the terminal's
+  # real device name: Claude Code can't read input opened as /dev/tty on macOS (kqueue EINVAL).
+  local tty_dev
+  tty_dev="$(tty <&2 2>/dev/null || true)"
+  case "$tty_dev" in /dev/tty?*) ;; *) tty_dev=/dev/null ;; esac
+  exec bash "$dir/setup.sh" <"$tty_dev"
 }
 
 main "$@"  # everything is inside main, so nothing runs unless the whole script downloaded

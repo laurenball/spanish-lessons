@@ -79,7 +79,7 @@ if ! [ -x "$CLAUDE" ] && ! command -v "$CLAUDE" >/dev/null; then
   [ -x "$CLAUDE" ] || command -v "$CLAUDE" >/dev/null || {
     echo "Claude Code is needed: https://claude.com/claude-code — then run ./setup.sh again."; exit 1; }
 fi
-auth() { "$CLAUDE" auth status 2>/dev/null | "$PY" -c "import json,sys; d=json.load(sys.stdin); print(d.get('$1', ''))" 2>/dev/null || true; }
+auth() { "$CLAUDE" auth status </dev/null 2>/dev/null | "$PY" -c "import json,sys; d=json.load(sys.stdin); print(d.get('$1', ''))" 2>/dev/null || true; }
 if [ "$(auth loggedIn)" != True ]; then
   bold "Log in to Claude"
   echo "A browser window will open. Log in with the Claude account that has your subscription."
