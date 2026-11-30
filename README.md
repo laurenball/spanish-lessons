@@ -27,43 +27,55 @@ moved to Miami, with the Spanish of its Cuban, Venezuelan, Colombian and other c
 
 ## Install it
 
-You need a Mac and a Claude subscription (Pro or Max). After you've set up Claude Code (step 2), the installer
-takes care of everything else, and asks before installing anything. Setup takes about 10 minutes.
+You need a Mac and a Claude subscription (Pro or Max). The lessons are written by Claude through Claude Code,
+Anthropic's app for using Claude on your computer, so they run on the subscription you already have, with
+nothing extra to pay. Each lesson uses a little of your plan's usage.
+
+It takes about 10 minutes. Step 2 sets up Claude Code; the installer in step 3 does everything else, and asks
+before installing anything.
 
 1. Open **Terminal** (⌘ Space, then type *Terminal*).
-2. Install Claude Code and log in. Skip this if you already use Claude Code.
+2. Install Claude Code and log in. Skip this step if you already use Claude Code.
    - Paste this and press Return:
 
      ```
      curl -fsSL https://claude.ai/install.sh | bash
      ```
 
-   - Then start it with:
+   - Then start Claude Code:
 
      ```
      ~/.local/bin/claude
      ```
 
-     Follow the steps to log in with your Claude account. When you reach the chat prompt, type `/exit` and
+     Follow its steps to log in with your Claude account. When you reach the chat prompt, type `/exit` and
      press Return.
-3. Paste this line and press Return:
+3. Install the app. Paste this and press Return:
 
    ```
    curl -fsSL https://raw.githubusercontent.com/laurenball/spanish-lessons/main/get.sh | bash
    ```
 
-4. Follow the prompts. Depending on what's already on your Mac, the installer may:
-   - ask for your Mac password, to install Homebrew. The password isn't shown as you type it.
+4. Answer the installer's questions. Depending on what's already on your Mac, it may:
+   - install Homebrew, the standard tool for installing software on a Mac. It asks for your Mac password, so
+     you need to be an administrator on the Mac. The password isn't shown as you type it.
    - offer to download Kokoro (about 1.5 GB), a free, open-source voice model that runs on your Mac. It sounds
-     more natural than the Mac's built-in voices, though it still isn't perfect. It's recommended, but you can
-     skip it and use the Mac's voices instead, and add it later by running the installer again.
-5. When it's done, your lesson page opens at **http://localhost:8642**. The first lesson takes a minute or two
+     more natural than the Mac's built-in voices, though it still isn't perfect. It's recommended; if you skip
+     it, the app uses the Mac's voices, and you can add Kokoro later by running the installer again.
+5. Your lesson page opens at **http://localhost:8642**. Bookmark it. The first lesson takes a minute or two
    to write.
 
-After that, a reminder offers each day's lesson at 7:00.
+From then on, a reminder offers each day's lesson at 7:00, or when you next use your Mac if it was asleep. You
+can also just open the bookmark.
 
-To update, or to retry if something went wrong, run the same line again; your progress is kept. To uninstall,
-run `~/spanish-lessons/uninstall.sh`.
+**Good to know**
+
+- The app is installed in a folder called `spanish-lessons` in your home folder. Your words, progress and lessons
+  are kept there, on your Mac.
+- To update to the latest version, or to retry if something went wrong, run the line from step 3 again. Your
+  progress is kept.
+- To uninstall, run `~/spanish-lessons/uninstall.sh`, which stops the reminders and the lesson page. You can then
+  delete the folder. The Kokoro voice model is stored separately, in `~/.cache/huggingface`.
 
 ---
 
