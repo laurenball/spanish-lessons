@@ -22,8 +22,7 @@ DEFAULT_CONFIG = {
     "morning_hour": 7,          # first reminder from this hour
     "quiet_hour": 22,           # no reminders after this hour
     "snooze_minutes": 120,       # reminder repeats at most every 2 hours
-    "level": "intermediate (B1-B2)",
-    "reading_minutes": 2,        # per conversation; use "Otra charla" for more
+    "start_level": "B1-B2",      # where the level ladder starts; it then moves by itself (see LEVELS)
     "claude_path": shutil.which("claude") or next(
         (p for p in (str(Path.home() / ".local/bin/claude"), "/opt/homebrew/bin/claude", "/usr/local/bin/claude")
          if Path(p).exists()), "claude"),
@@ -105,6 +104,8 @@ def db():
     con = sqlite3.connect(DB_PATH, timeout=10)
     con.row_factory = sqlite3.Row
     con.executescript(SCHEMA)
+    if "feel" not in [r[1] for r in con.execute("PRAGMA table_info(lessons)")]:
+        con.execute("ALTER TABLE lessons ADD COLUMN feel TEXT")  # too hard / just right / too easy
     return con
 
 
@@ -135,6 +136,9 @@ def ask_claude(prompt, system, model=""):
     if model:
         cmd += ["--model", model]
     env = dict(os.environ)
+    # Always use the Claude subscription Claude Code is logged in with, never pay-per-use API billing.
+    for key in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"):
+        env.pop(key, None)
     env["PATH"] = f"{Path(cfg['claude_path']).parent}:/opt/homebrew/bin:/usr/bin:/bin:" + env.get("PATH", "")
     out = subprocess.run(cmd, input=prompt, capture_output=True, text=True,
                          timeout=600, cwd=str(DATA), env=env)
@@ -163,7 +167,7 @@ The ongoing story (keep continuity, it's a slow-burn slice-of-life series):
 Make scenes about real Buenos Aires life: colectivos, the subte, mate, the verdulería, asado, fútbol, prices and inflation, bureaucracy, neighborhoods, weather, nightlife, friendships.
 
 Language rules:
-- Natural, casual, authentic dialogue. No textbook stiffness. Intermediate learner: mostly common vocabulary, but don't dumb it down.
+- Natural, casual, authentic dialogue. No textbook stiffness. Pitch vocabulary and grammar at the level given in each request.
 - Lunfardo/slang should appear in context naturally, with meaning inferable from context when possible.
 - For EVERY line spoken in Rioplatense, give a "neutral" rewrite (tú forms, neutral vocabulary). For neutral lines set "neutral" to null.
 - Accents and punctuation must be correct (¿ ¡ á é í ó ú ñ)."""
@@ -220,10 +224,107 @@ def unknown_rate(con, days=7):
     return sum(r["marked"] for r in rows) / words
 
 
+# The level moves by itself, and deliberately slowly: a lesson that's too hard is worse than one a bit too easy.
+# The share of words marked only shows whether lessons fit the current level (they're written to fit it),
+# not that the level is mastered, so on its own it never moves the level up. The clearest signal is the
+# rating at the end of each lesson: too hard / just right / too easy.
+#
+# First CALIBRATION_DAYS of using the app, to find the right starting point quickly:
+#   up:   2 of the last 3 lessons at this level rated "too easy", none "too hard"
+#   down: the last lesson rated "too hard", or over DOWN_ABOVE of words marked in the last 2
+# After that (a step is months of work):
+#   up:   ALL of: at least the level's minimum days and UP_LESSONS worked lessons at this level; across the last
+#         15: under UP_BELOW of words marked, quiz answers at least 85% right, no "too hard" rating, and
+#         (if any writing was done) on average at most 1.5 corrections per answer
+#   down: 2 of the last 5 lessons rated "too hard", or over DOWN_ABOVE of words marked across the last 5
+# "Worked" lessons are ones finished, rated, or with a word marked; skimmed lessons don't count.
+LEVELS = [  # (name, what it means for the writer, dialogue length in words, minimum days at this level before moving up)
+    ("A1", "absolute beginner (A1): very short lines, present tense, the most common everyday words; voseo forms glossed every time", 90, 60),
+    ("A1+", "beginner (A1+): short lines, present tense, 'ir a' + infinitive for plans", 110, 60),
+    ("A2", "elementary (A2): the pretérito starts to appear, a few more everyday topics, light lunfardo", 140, 75),
+    ("A2+", "elementary (A2+): past tenses mixed, longer exchanges, a few common idioms", 170, 75),
+    ("B1", "intermediate (B1): natural pace, opinions and plans, regular lunfardo", 210, 90),
+    ("B1-B2", "intermediate (B1-B2): natural, casual dialogue with mostly common vocabulary, but not dumbed down", 240, 120),
+    ("B2", "upper intermediate (B2): natural speed, richer vocabulary and idioms, hardly any simplification", 280, 150),
+    ("C1", "advanced (C1): fully natural porteño speech, wordplay, cultural references, fast-moving banter", 320, 150),
+]
+UP_BELOW, DOWN_ABOVE = 0.03, 0.12
+CALIBRATION_DAYS, UP_LESSONS = 21, 30
+
+
+def current_level(con):
+    start = next((i for i, l in enumerate(LEVELS) if l[0] == config()["start_level"]), 0)
+    return int(get_state(con, "level", start))
+
+
+def _days_since(iso):
+    return (dt.date.today() - dt.date.fromisoformat(iso[:10])).days
+
+
+def update_level(con):
+    """Move at most one step up or down the ladder; see the rules above LEVELS."""
+    idx = current_level(con)
+    since = get_state(con, "level_since", "")
+    rows = [r for r in con.execute(
+        """SELECT l.created_at, l.word_count, l.completed_at, l.quiz_score, l.feel,
+                  (SELECT COUNT(*) FROM marks m WHERE m.date=l.date) AS marked,
+                  (SELECT feedback FROM writing w WHERE w.date=l.date) AS writing
+           FROM lessons l WHERE l.opened_at IS NOT NULL AND l.created_at > ? ORDER BY l.created_at DESC""", (since,))
+        if r["completed_at"] or r["marked"] or r["feel"]]
+    feels = [r["feel"] for r in rows]
+
+    def marked(rs):
+        words = sum(r["word_count"] or 0 for r in rs)
+        return sum(r["marked"] for r in rs) / words if words else 0
+
+    def quiz(rs):
+        scores = [tuple(map(int, r["quiz_score"].split("/"))) for r in rs if r["quiz_score"]]
+        asked = sum(b for _, b in scores)
+        return (sum(a for a, _ in scores) / asked if asked else None), len(scores)
+
+    def corrections(rs):
+        counts = []
+        for r in rs:
+            try:
+                counts.append(len(json.loads(r["writing"]).get("notes", [])))
+            except Exception:
+                pass
+        return sum(counts) / len(counts) if counts else 0
+
+    first = con.execute("SELECT MIN(created_at) FROM lessons").fetchone()[0] or now_iso()
+    new = idx
+    if _days_since(first) < CALIBRATION_DAYS:
+        if feels[:1] == ["hard"] or (len(rows) >= 2 and marked(rows[:2]) > DOWN_ABOVE):
+            new = idx - 1
+        elif feels[:3].count("easy") >= 2 and "hard" not in feels[:3]:
+            new = idx + 1
+    else:
+        last15 = rows[:15]
+        right, quizzes = quiz(last15)
+        at_level = _days_since(since or (rows[-1]["created_at"] if rows else now_iso()))
+        if feels[:5].count("hard") >= 2 or (len(rows) >= 5 and marked(rows[:5]) > DOWN_ABOVE):
+            new = idx - 1
+        elif (at_level >= LEVELS[idx][3] and len(rows) >= UP_LESSONS and marked(last15) < UP_BELOW
+              and quizzes >= 5 and right >= 0.85 and "hard" not in feels[:15] and corrections(last15) <= 1.5):
+            new = idx + 1
+    new = max(0, min(len(LEVELS) - 1, new))
+    if new != idx:
+        set_state(con, "level", str(new))
+        set_state(con, "level_since", now_iso())
+    return new
+
+
+def feel_note(con):
+    """The learner's own rating of the last rated lesson, to fine-tune the next one."""
+    row = con.execute("SELECT feel FROM lessons WHERE feel IS NOT NULL ORDER BY created_at DESC LIMIT 1").fetchone()
+    return {"hard": " The learner said the last lesson was TOO HARD: make this one clearly easier, shorter lines, fewer new words.",
+            "easy": " The learner said the last lesson was too easy: stretch a little more, but stay within this level."}.get(row["feel"] if row else "", "")
+
+
 def build_lesson_prompt(con, lesson_id=None):
     cfg = config()
     extra = "" if not lesson_id or len(lesson_id) == 10 else " This is a bonus extra episode today: continue right where the last one left off (same day in the story) or jump a few hours later."
-    target_words = cfg["reading_minutes"] * 120
+    level_name, level_desc, target_words = LEVELS[current_level(con)][:3]
     summary = get_state(con, "story_summary", "The series is just starting: Mateo arrived in Buenos Aires two weeks ago and keeps going to the café where Juli works.")
     recent = [r["title"] for r in con.execute("SELECT title FROM lessons ORDER BY created_at DESC LIMIT 5")]
     lunf = [r["term"] for r in con.execute("SELECT term FROM taught WHERE kind='lunfardo' ORDER BY date DESC LIMIT 60")]
@@ -239,7 +340,7 @@ def build_lesson_prompt(con, lesson_id=None):
             pass
 
     if rate is None:
-        difficulty = "No data yet — aim for solid intermediate."
+        difficulty = "No data yet — aim for the middle of this level."
     elif rate > 0.10:
         difficulty = f"Learner marked {rate:.0%} of words as unknown recently — make it a bit EASIER (target 5-8%)."
     elif rate < 0.04:
@@ -247,10 +348,11 @@ def build_lesson_prompt(con, lesson_id=None):
     else:
         difficulty = f"Learner marked {rate:.0%} of words unknown recently — this is the sweet spot, keep the level."
 
+    difficulty += feel_note(con)
     return f"""Write today's lesson ({dt.date.today():%A %d %B %Y}).
 
-Level: {cfg['level']}. Dialogue length: about {target_words} words total across {target_words // 18}-{target_words // 13} lines (≈{cfg['reading_minutes']} minutes of reading). Keep it SHORT — one small scene.{extra}
-Difficulty: {difficulty}
+Level: {level_desc}. Dialogue length: about {target_words} words total across {target_words // 18}-{target_words // 13} lines. Keep it SHORT — one small scene.{extra}
+Fine-tuning within this level: {difficulty}
 
 Story so far: {summary}
 Recent episode titles (don't repeat these scenes): {recent or 'none'}
@@ -262,7 +364,7 @@ Lunfardo already taught as "lunfardo del día" (pick NEW ones, 1 or 2, they must
 Grammar notes already covered (pick a new topic): {grammar or 'none yet'}
 Recent writing mistakes to gently target (optional): {mistakes or 'none yet'}
 
-Glossary: include 15-25 entries covering every lunfardo/rioplatense/regional item and any vocabulary or idiom an intermediate learner might not know. Use the exact form as it appears in the text.
+Glossary: include 15-25 entries covering every lunfardo/rioplatense/regional item and any vocabulary or idiom a learner at this level might not know. Use the exact form as it appears in the text.
 Questions: exactly 2 multiple-choice comprehension questions.
 
 Return JSON with exactly this shape:
@@ -296,6 +398,7 @@ def generate(date=None, force=False):
         lesson = None
         for attempt in range(2):
             try:
+                level = LEVELS[update_level(con)][0]
                 lesson = ask_claude(build_lesson_prompt(con, date), LESSON_SYSTEM, config()["lesson_model"])
                 assert lesson.get("lines") and lesson.get("glossary")
                 break
@@ -304,6 +407,7 @@ def generate(date=None, force=False):
         if lesson is None:
             raise RuntimeError(f"lesson generation failed: {last}")
         lesson["date"] = date
+        lesson["level"] = level
         make_audio(lesson, date)  # before saving, so the lesson appears with its audio ready
         LESSONS.mkdir(exist_ok=True)
         lesson_path(date).write_text(json.dumps(lesson, ensure_ascii=False, indent=2))
@@ -344,7 +448,7 @@ Return JSON: {{"meaning": "English meaning in this context", "register": "neutra
     return res
 
 
-WRITING_SYSTEM = """You are a warm, encouraging Spanish tutor for an intermediate learner who is studying both neutral and Rioplatense Spanish. Output ONLY JSON, no code fences."""
+WRITING_SYSTEM = """You are a warm, encouraging Spanish tutor for a learner who is studying both neutral and Rioplatense Spanish. Output ONLY JSON, no code fences."""
 
 
 def check_writing(prompt, answer):

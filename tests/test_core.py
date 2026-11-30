@@ -74,6 +74,77 @@ class CoreTest(unittest.TestCase):
         run.assert_not_called()
         self.assertEqual(core.audio_lines("2026-01-01", 2), [False, False])
 
+    def add_lessons(self, n, marked=1, start=0, step=1, done=True, feel=None, quiz="2/2", corrections=None):
+        """n opened lessons of 100 words, every `step` days from `start` days ago, oldest first."""
+        first = self.con.execute("SELECT COUNT(*) FROM lessons").fetchone()[0]
+        for i in range(n):
+            d = f"lesson-{first + i}"
+            self.con.execute("INSERT INTO lessons(date, word_count, created_at, opened_at, completed_at, quiz_score, feel) "
+                             "VALUES(?, 100, ?, 'x', ?, ?, ?)",
+                             (d, days_ago(start - i * step) + f"T08:{i % 60:02d}:00", "x" if done else None, quiz, feel))
+            for k in range(marked):
+                self.con.execute("INSERT INTO marks VALUES(?, ?)", (d, f"w{k}"))
+            if corrections is not None:
+                self.con.execute("INSERT INTO writing(date, feedback) VALUES(?, ?)",
+                                 (d, json.dumps({"notes": [{"why": "x"}] * corrections})))
+
+    def at_level(self, idx):
+        core.set_state(self.con, "level", str(idx))
+        return idx
+
+    # --- first 3 weeks: find the right level quickly, but only from the learner's own ratings
+    def test_calibration_few_marked_words_alone_never_moves_up(self):
+        lv = core.current_level(self.con)
+        self.assertEqual(core.LEVELS[lv][0], core.config()["start_level"])
+        self.add_lessons(8, marked=0, start=8)
+        self.assertEqual(core.update_level(self.con), lv)
+
+    def test_calibration_two_too_easy_moves_up_once(self):
+        lv = self.at_level(1)
+        self.add_lessons(1, start=3, feel="ok")
+        self.add_lessons(2, start=2, feel="easy")
+        self.assertEqual(core.update_level(self.con), 2)
+        self.assertEqual(core.update_level(self.con), 2)   # needs new ratings at the new level
+
+    def test_calibration_too_hard_steps_down_at_once(self):
+        self.at_level(2)
+        self.add_lessons(1, start=1, feel="hard")
+        self.assertEqual(core.update_level(self.con), 1)
+
+    # --- after that: months per step, and every signal has to agree
+    def test_moves_up_after_months_of_good_work(self):
+        self.at_level(0)
+        self.add_lessons(32, start=100, step=3)             # ~3 months, 1% marked, quizzes right
+        self.assertEqual(core.update_level(self.con), 1)
+
+    def test_not_before_the_levels_minimum_time(self):
+        self.at_level(0)
+        self.add_lessons(10, start=200)                     # app in use for a long time...
+        core.set_state(self.con, "level_since", days_ago(50) + "T00:00:00")
+        self.add_lessons(40, start=49)                      # ...but only 50 days at this level
+        self.assertEqual(core.update_level(self.con), 0)
+
+    def test_not_with_weak_quizzes_a_too_hard_rating_or_many_corrections(self):
+        for kwargs in ({"quiz": "1/2"}, {"corrections": 3}):
+            self.setUp(); self.at_level(0)
+            self.add_lessons(32, start=100, step=3, **kwargs)
+            self.assertEqual(core.update_level(self.con), 0, kwargs)
+        self.setUp(); self.at_level(0)
+        self.add_lessons(31, start=100, step=3)
+        self.add_lessons(1, start=0, feel="hard")
+        self.assertEqual(core.update_level(self.con), 0)
+
+    def test_skimmed_lessons_dont_count(self):
+        self.at_level(0)
+        self.add_lessons(32, marked=0, start=100, step=3, done=False)
+        self.assertEqual(core.update_level(self.con), 0)
+
+    def test_two_too_hard_steps_down(self):
+        self.at_level(2)
+        self.add_lessons(20, start=100, step=3)
+        self.add_lessons(2, start=1, feel="hard")
+        self.assertEqual(core.update_level(self.con), 1)
+
     def test_tts_text(self):
         self.assertEqual(core.tts_text({"speaker": "Juli", "text": "¡Dale!"}), "¡Dale!")
 

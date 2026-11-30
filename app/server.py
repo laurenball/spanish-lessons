@@ -163,6 +163,12 @@ class Handler(BaseHTTPRequestHandler):
                 lid = core.next_lesson_id()
                 generate_in_background(lid)
                 return self.send(200, {"id": lid})
+            if url.path == "/api/feel":
+                if b.get("feel") not in ("hard", "ok", "easy"):
+                    return self.send(400, {"error": "feel must be hard, ok or easy"})
+                con.execute("UPDATE lessons SET feel=? WHERE date=?", (b["feel"], b["date"]))
+                con.commit()
+                return self.send(200, {"ok": True})
             if url.path == "/api/complete":
                 con.execute("UPDATE lessons SET completed_at=COALESCE(completed_at,?), quiz_score=? WHERE date=?",
                             (core.now_iso(), b.get("quiz_score"), b["date"]))

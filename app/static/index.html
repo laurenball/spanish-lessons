@@ -172,7 +172,7 @@ function renderLesson() {
   const lunfTerms = lunfTermsNow();
   $('#main').innerHTML = `
     <div class="card">
-      <div class="date">${esc(dateStr)}${S.date.length > 10 ? ' · charla extra #' + S.date.slice(11) : ''}</div>
+      <div class="date">${esc(dateStr)}${S.date.length > 10 ? ' · charla extra #' + S.date.slice(11) : ''}${L.level ? ' · ' + esc(L.level) : ''}</div>
       <h1>${esc(L.title)}</h1>
       <p class="scene">${esc(L.scene)}</p>
       <div class="tools">
@@ -427,8 +427,14 @@ function renderFinish() {
   el.innerHTML = `<h2>Hoy</h2><div class="stats">
       <div><b>${n}</b>marcadas</div><div><b>${Math.round(100 * n / words)}%</b>desconocidas</div>
       <div><b>${answered ? right + '/' + qs : '–'}</b>preguntas</div><div><b>${S.data.writing ? '✓' : '–'}</b>escritura</div></div>
+    <div class="tools"><span class="hint">¿Qué tal el nivel?</span>${[['hard', '😓 Muy difícil'], ['ok', '👍 Bien'], ['easy', '😴 Muy fácil']].map(([k, t]) =>
+      `<button class="btn ${S.data.meta?.feel === k ? 'on' : ''}" data-feel="${k}">${t}</button>`).join('')}</div>
     <div class="tools">${done ? '<span class="hint">✓ Terminada. ¡Nos vemos mañana!</span>' : '<button class="btn primary" id="done">Terminé</button>'}
       <button class="btn" id="another">☕ Otra charla</button></div>`;
+  el.querySelectorAll('[data-feel]').forEach(b => b.onclick = async () => {
+    await api('/api/feel', { date: S.date, feel: b.dataset.feel });
+    S.data.meta.feel = b.dataset.feel; renderFinish();
+  });
   $('#another').onclick = async () => {
     try {
       if (!done) await api('/api/complete', { date: S.date, quiz_score: answered ? `${right}/${qs}` : null });
