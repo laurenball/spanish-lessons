@@ -45,8 +45,19 @@ class Handler(BaseHTTPRequestHandler):
         n = int(self.headers.get("Content-Length") or 0)
         return json.loads(self.rfile.read(n) or b"{}")
 
+    def trusted(self, post=False):
+        """Only answer the lesson page itself: blocks other websites from using this server through the browser
+        (cross-site requests and DNS rebinding). POSTs must be JSON, which browsers won't send cross-site."""
+        hosts = {f"{h}:{core.config()['port']}" for h in ("localhost", "127.0.0.1")}
+        origin = self.headers.get("Origin")
+        if self.headers.get("Host") not in hosts or (origin and origin not in {f"http://{h}" for h in hosts}):
+            return False
+        return not post or (self.headers.get("Content-Type") or "").startswith("application/json")
+
     # ------------------------------------------------------------ GET
     def do_GET(self):
+        if not self.trusted():
+            return self.send(403, {"error": "forbidden"})
         url = urlparse(self.path)
         q = {k: v[0] for k, v in parse_qs(url.query).items()}
         try:
@@ -109,6 +120,8 @@ class Handler(BaseHTTPRequestHandler):
 
     # ------------------------------------------------------------ POST
     def do_POST(self):
+        if not self.trusted(post=True):
+            return self.send(403, {"error": "forbidden"})
         url = urlparse(self.path)
         try:
             b = self.body()
