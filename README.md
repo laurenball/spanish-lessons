@@ -65,7 +65,7 @@ before installing anything.
 5. Your lesson page opens at **http://localhost:8642**. Bookmark it. The first lesson takes a minute or two
    to write.
 
-From then on, a reminder offers each day's lesson at 7:00, or when you next use your Mac if it was asleep. You
+From then on, a reminder offers each day's lesson at 7:00, or when you next use your Mac if it was off or asleep. You
 can also just open the bookmark.
 
 **Good to know**
@@ -83,8 +83,9 @@ can also just open the bookmark.
 
 ### The morning reminder
 
-From 7:00 each morning a reminder asks whether you want to open the lesson now, later (it asks again in two
-hours) or not today.
+The reminder appears at 7:00 if your Mac is on. If it's off or asleep then, the reminder appears within
+half an hour of you starting to use it, at any time until 22:00. It asks whether you want to open the lesson
+now, later (it asks again in two hours) or not today. Once you've opened the day's lesson, it stops asking.
 
 <img src="docs/screenshots/reminder.png" width="420" alt="The morning reminder: Español del día, ¡Buen día! Ya está lista la charla de hoy: «Hielo, sal gruesa y una conservadora chanta». ¿La leemos? with buttons Hoy no, Más tarde and ¡Vamos!">
 
