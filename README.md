@@ -81,6 +81,13 @@ can also just open the bookmark.
 
 ## A lesson
 
+### The morning reminder
+
+From 7:00 each morning a reminder asks whether you want to open the lesson now, later (it asks again in two
+hours) or not today.
+
+<img src="docs/screenshots/reminder.png" width="420" alt="The morning reminder: Español del día, ¡Buen día! Ya está lista la charla de hoy: «Hielo, sal gruesa y una conservadora chanta». ¿La leemos? with buttons Hoy no, Más tarde and ¡Vamos!">
+
 ### The conversation
 
 Each lesson is a short scene from an ongoing story. Juli, a barista and design student from Buenos Aires,
@@ -139,8 +146,7 @@ Levels run from A1 to C1. At the end of each lesson you can rate it: 😓 too ha
 over months, once your ratings, marked words, answers and writing all show you're ready, and steps back down
 if lessons get too hard. The current level is shown next to the date.
 
-From 7:00 each morning a reminder asks whether you want to open the lesson now, later (it asks again in two
-hours) or not today. **Otra charla** writes another lesson whenever you want one.
+**Otra charla** writes another lesson whenever you want one.
 
 ---
 
