@@ -20,8 +20,14 @@ I've also built a similar app for a beginner learning **Chinese**, which include
 phrases from ancient texts that most people know and use in everyday life:
 [chinese-lessons](https://github.com/laurenball/chinese-lessons).
 
-I've also built a [Miami edition](https://github.com/laurenball/spanish-lessons-miami) for a beginner who has just
-moved to Miami, with the Spanish of its Cuban, Venezuelan, Colombian and other communities.
+There are also two city editions of this app: a [Miami edition](https://github.com/laurenball/spanish-lessons-miami)
+for a beginner who has just moved to Miami, with the Spanish of its Cuban, Venezuelan, Colombian and other
+communities, and a [New York edition](https://github.com/laurenball/spanish-lessons-nyc) for an intermediate
+learner who has just moved to New York, with the Spanish of its Puerto Rican, Dominican, Mexican and other
+communities.
+
+For Spanish speakers, there's also [Português do dia](https://github.com/laurenball/portugues-lecciones), for a
+beginner learning Brazilian Portuguese as it's spoken in Rio de Janeiro.
 
 ---
 
