@@ -467,6 +467,18 @@ If there are no mistakes, return an empty notes list.""",
         WRITING_SYSTEM)
 
 
+def current_lesson_id():
+    """The lesson to offer now: today's if it exists; otherwise the last lesson if it hasn't been opened yet, so
+    skipped days don't pile up unread lessons; otherwise today's, still to be written."""
+    t = today()
+    if lesson_path(t).exists():
+        return t
+    last = db().execute("SELECT date, opened_at FROM lessons ORDER BY created_at DESC LIMIT 1").fetchone()
+    if last and not last["opened_at"] and lesson_path(last["date"]).exists():
+        return last["date"]
+    return t
+
+
 def next_lesson_id():
     """Today's first lesson is YYYY-MM-DD; extras are YYYY-MM-DD-2, -3, ..."""
     t = today()

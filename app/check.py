@@ -1,6 +1,7 @@
 """Runs in the background every 30 min (via launchd).
 
-- From the morning hour on, makes sure today's lesson exists (generates it if not).
+- From the morning hour on, makes sure today's lesson exists (generates it if not), unless the last
+  lesson hasn't been opened yet: then that one is offered again instead of writing a new one.
 - Shows a reminder: "Open" / "Later" (2 h) / "Not today".
   If you ignore the reminder it counts as "Later".
 - Stays quiet once you've opened today's lesson, or after the quiet hour.
@@ -28,7 +29,7 @@ def main(force=False):
     now = dt.datetime.now()
     if not force and not (cfg["morning_hour"] <= now.hour < cfg["quiet_hour"]):
         return
-    date = core.today()
+    date = core.current_lesson_id()
 
     lesson = core.generate(date)  # no-op if it already exists
     if not lesson:
@@ -38,18 +39,19 @@ def main(force=False):
     row = con.execute("SELECT opened_at FROM lessons WHERE date=?", (date,)).fetchone()
     if row and row["opened_at"]:
         return
-    if core.get_state(con, "dismissed") == date:
+    if core.get_state(con, "dismissed") == core.today():
         return
     snooze = core.get_state(con, "snooze_until")
     if not force and snooze and dt.datetime.fromisoformat(snooze) > now:
         return
 
     title = lesson.get("title", "Tu conversación de hoy").replace('"', "'").replace("\\", "")
-    choice = dialog("Español del día ☕", f"¡Buen día! Ya está lista la charla de hoy:\\n\\n«{title}»\\n\\n¿La leemos?")
+    intro = "¡Buen día! Te quedó pendiente la última charla:" if date[:10] != core.today() else "¡Buen día! Ya está lista la charla de hoy:"
+    choice = dialog("Español del día ☕", f"{intro}\\n\\n«{title}»\\n\\n¿La leemos?")
     if choice == "open":
         subprocess.run(["open", f"http://localhost:{cfg['port']}"])
     elif choice == "dismiss":
-        core.set_state(con, "dismissed", date)
+        core.set_state(con, "dismissed", core.today())
     else:
         until = dt.datetime.now() + dt.timedelta(minutes=cfg["snooze_minutes"])
         core.set_state(con, "snooze_until", until.isoformat(timespec="seconds"))

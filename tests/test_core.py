@@ -56,6 +56,21 @@ class CoreTest(unittest.TestCase):
             self.con.execute("INSERT INTO marks VALUES('2026-01-01', ?)", (w,))
         self.assertAlmostEqual(core.unknown_rate(self.con), 0.05)
 
+    def test_unopened_lesson_is_offered_instead_of_a_new_one(self):
+        self.assertEqual(core.current_lesson_id(), core.today())  # nothing yet: write today's
+        old = days_ago(3)
+        core.lesson_path(old).write_text("{}")
+        self.con.execute("INSERT INTO lessons(date, created_at) VALUES(?, ?)", (old, old + "T07:00:00"))
+        self.con.commit()
+        self.assertEqual(core.current_lesson_id(), old)  # never opened: offer it again, don't write another
+        self.con.execute("UPDATE lessons SET opened_at=? WHERE date=?", (old + "T09:00:00", old))
+        self.con.commit()
+        self.assertEqual(core.current_lesson_id(), core.today())  # opened: time for a new one
+        self.con.execute("UPDATE lessons SET opened_at=NULL WHERE date=?", (old,))
+        self.con.commit()
+        core.lesson_path(core.today()).write_text("{}")
+        self.assertEqual(core.current_lesson_id(), core.today())  # today's already written: offer it
+
     def test_next_lesson_id(self):
         core.LESSONS.mkdir(exist_ok=True)
         self.assertEqual(core.next_lesson_id(), core.today())

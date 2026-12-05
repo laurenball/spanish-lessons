@@ -95,7 +95,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send(500, {"error": str(e)})
 
     def get_lesson(self, date):
-        date = date or core.today()
+        date = date or core.current_lesson_id()
         lesson = core.load_lesson(date)
         con = core.db()
         if not lesson:

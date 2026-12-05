@@ -93,6 +93,9 @@ The reminder appears at 7:00 if your Mac is on. If it's off or asleep then, the 
 half an hour of you starting to use it, at any time until 22:00. It asks whether you want to open the lesson
 now, later (it asks again in two hours) or not today. Once you've opened the day's lesson, it stops asking.
 
+If you didn't open the last lesson, no new one is written the next day: the reminder offers that
+lesson again, so you never fall behind with a pile of unread lessons.
+
 <img src="docs/screenshots/reminder.png" width="420" alt="The morning reminder: Español del día, ¡Buen día! Ya está lista la charla de hoy: «Hielo, sal gruesa y una conservadora chanta». ¿La leemos? with buttons Hoy no, Más tarde and ¡Vamos!">
 
 ### The conversation
