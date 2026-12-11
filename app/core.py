@@ -153,7 +153,8 @@ def extract_json(text):
     if fence:
         text = fence.group(1).strip()
     start = min([i for i in (text.find("{"), text.find("[")) if i != -1], default=0)
-    return json.loads(text[start:])
+    # raw_decode stops at the end of the JSON, so a note Claude adds after it doesn't break parsing
+    return json.JSONDecoder().raw_decode(text[start:])[0]
 
 
 # ---------------------------------------------------------------- lessons
