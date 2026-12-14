@@ -56,6 +56,13 @@ class CoreTest(unittest.TestCase):
         self.assertIn("presentation sheets", prompt)
         self.assertNotIn("bondi", prompt)
 
+    def test_translate_words(self):
+        lesson = {"lines": [{"text": "¿Avisaste?"}, {"text": "Sí."}], "glossary": []}
+        with mock.patch.object(core, "ask_claude", return_value={"0": {"Avisaste": ["you warned", "avisar"]}}):
+            self.assertEqual(core.translate_words(lesson), [{"avisaste": {"meaning": "you warned", "base_form": "avisar"}}, {}])
+        with mock.patch.object(core, "ask_claude", side_effect=RuntimeError("offline")):
+            self.assertEqual(core.translate_words(lesson), [])
+
     def test_lesson_check_corrects_problems(self):
         lesson = {"lines": [{"text": "malo"}], "glossary": [{"term": "x"}]}
         fixed = {"lines": [{"text": "bueno"}], "glossary": [{"term": "x"}]}

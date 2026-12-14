@@ -212,6 +212,7 @@ def check_lesson(lesson):
 1. Every idiom, slang word and fixed expression in the dialogue, glossary and lunfardo_del_dia: is it really used in Argentina (or in Mexico, for Mateo's Mexicanisms), with that meaning? Look especially for English idioms translated word for word. Search the web for the lunfardo_del_dia terms and for anything you aren't certain of (dictionaries of argentinismos, the DLE, forums, Argentine press).
 2. Do the glossary meanings, English translations and neutral rewrites match the dialogue?
 3. Are the etymologies well documented? If not, they must say the origin is uncertain.
+4. Does the glossary include every lunfardo word, idiom and regional expression in the dialogue? Clicking any other word only shows a plain translation. If one is missing, the fix is the glossary entry to add.
 
 Report only real problems, not matters of taste. An expression for which you find no evidence of real use is a problem.
 
@@ -452,6 +453,8 @@ def generate(date=None, force=False):
         LOCK.touch()  # the check takes a few minutes: keep the lock fresh
         lesson = check_lesson(lesson)
         LOCK.touch()
+        lesson["words"] = translate_words(lesson)
+        LOCK.touch()
         lesson["date"] = date
         lesson["level"] = level
         make_audio(lesson, date)  # before saving, so the lesson appears with its audio ready
@@ -476,45 +479,50 @@ def generate(date=None, force=False):
 
 # ---------------------------------------------------------------- explain / writing
 
-EXPLAIN_SYSTEM = """You are a concise, careful Spanish tutor specialising in Rioplatense Spanish and lunfardo. Output ONLY JSON, no code fences.
-Accuracy matters more than anything: the learner can't tell when something is made up.
-- Never invent a slang meaning. Most words in these dialogues are ordinary Spanish: call a word lunfardo or rioplatense only if you are certain that word itself is, not because the sentence around it is.
-- The lesson's own translation and glossary show what the sentence means. Your explanation must agree with them.
-- If you are not certain of a usage or an origin, say so in the note instead of guessing."""
+TRANSLATE_SYSTEM = """You translate words from Spanish dialogues for a learner. Output ONLY JSON, no code fences.
+Follow the translations you are given: your meanings must agree with them. Slang is already explained in the lesson's glossary, so never call anything slang or make up a special meaning."""
 
 
-def explain_context(context, lesson_id):
-    """What the lesson itself says about this sentence: scene, dialogue around it, translation, glossary."""
-    lesson = load_lesson(lesson_id) if lesson_id else None
-    lines = lesson["lines"] if lesson else []
-    i = next((i for i, l in enumerate(lines) if l["text"] == context), None)
-    if i is None:
-        return ""
-    around = "\n".join(f"{l['speaker']}: {l['text']} [{l['en']}]" for l in lines[max(0, i - 4):i + 3])
-    glossary = [g for g in lesson.get("glossary", []) if norm(g["term"]) in norm(context)]
-    return f"""
-Scene: {lesson.get("scene_en") or lesson.get("scene", "")}
-Dialogue around it, with translations:
-{around}
-Who is speaking: {lines[i]["speaker"]} (Mateo is Mexican, from Guadalajara; Juli and Don Rubén are porteños; Caro is from Córdoba, Argentina)
-The sentence in neutral Spanish: {lines[i].get("neutral") or "(already neutral)"}
-Glossary for this sentence: {json.dumps(glossary, ensure_ascii=False)}
-"""
+def translate_words(lesson):
+    """Translate every word of the dialogue in one go while the lesson is being prepared, so clicking a word is
+    instant. Returns one {word: {"meaning", "base_form"}} per line; a word left out is looked up when clicked."""
+    lines = [{"n": i, "text": l["text"], "en": l.get("en"), "neutral": l.get("neutral"),
+              "words": sorted({norm(w) for w in re.findall(r"[^\W\d_]+", l["text"])})}
+             for i, l in enumerate(lesson["lines"])]
+    try:
+        res = ask_claude(f"""For every line, translate each word in "words" as it is used in that line.
+Glossary already shown to the learner, to stay consistent with: {json.dumps([[g["term"], g.get("meaning")] for g in lesson["glossary"]], ensure_ascii=False)}
+Lines: {json.dumps(lines, ensure_ascii=False)}
+
+Return JSON, with line numbers as keys: {{"0": {{"word": ["short English translation", "infinitive or dictionary form if different, else empty"]}}}}""",
+                         TRANSLATE_SYSTEM, config()["quick_model"])
+        return [{norm(w): {"meaning": t[0], "base_form": t[1] if len(t) > 1 else ""}
+                 for w, t in res.get(str(i), {}).items() if isinstance(t, list) and t and t[0]}
+                for i in range(len(lines))]
+    except Exception as e:
+        print(f"word translations failed: {e}")
+        return []
 
 
 def explain(term, context, lesson_id=None):
-    # "v2": explanations cached before the lesson context was included can be wrong, so they're not reused
+    """Quick translation of a selected phrase (or a word translate_words missed), from the lesson's translation."""
+    # "v2": explanations cached before the lesson's translation was included can be wrong, so they're not reused
     key = "v2||" + norm(term) + "||" + context
     con = db()
     row = con.execute("SELECT value FROM explain_cache WHERE key=?", (key,)).fetchone()
     if row:
         return json.loads(row["value"])
+    lesson = (load_lesson(lesson_id) if lesson_id else None) or {"lines": [], "glossary": []}
+    line = next((l for l in lesson["lines"] if l["text"] == context), {})
+    glossary = [[g["term"], g.get("meaning")] for g in lesson["glossary"] if norm(g["term"]) in norm(context)]
     res = ask_claude(
-        f"""Explain the Spanish word or phrase "{term}" as used in this sentence: "{context}"
-{explain_context(context, lesson_id)}
-Explain only "{term}", not the whole sentence.
-Return JSON: {{"meaning": "short English meaning in this context", "register": "neutral|rioplatense|lunfardo|coloquial|mexicano", "base_form": "dictionary form / infinitive if different, else empty", "note": "one short sentence: grammar, usage, or neutral equivalent if it's regional"}}""",
-        EXPLAIN_SYSTEM, config()["quick_model"])
+        f"""Sentence: "{context}"
+Its English translation: "{line.get("en") or "(not available)"}"
+In neutral Spanish: "{line.get("neutral") or context}"
+Glossary: {json.dumps(glossary, ensure_ascii=False)}
+Translate only "{term}" as used there.
+Return JSON: {{"meaning": "short English translation", "base_form": "infinitive or dictionary form if different, else empty"}}""",
+        TRANSLATE_SYSTEM, config()["quick_model"])
     con.execute("INSERT OR REPLACE INTO explain_cache VALUES(?,?)", (key, json.dumps(res, ensure_ascii=False)))
     con.commit()
     return res

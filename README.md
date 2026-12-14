@@ -118,8 +118,9 @@ everyday life in Buenos Aires.
 
 Click any word you don't know and it's highlighted and explained in the context of that sentence, with
 its register (neutral, Rioplatense, lunfardo, colloquial, Mexican) and its dictionary form. Select several
-words to ask about a whole phrase. The explanation is based on the lesson's own translation and glossary,
-not on the sentence alone. Everything you mark is saved, and comes back in later lessons until you
+words to ask about a whole phrase. Slang is explained in the lesson's
+glossary and other words are translated when the lesson is prepared, so clicks are instant; a phrase you select
+takes a couple of seconds. Everything you mark is saved, and comes back in later lessons until you
 mark it as learned.
 
 <img src="docs/screenshots/word.png" width="640" alt="The phrase 'vienen con gimnasio' highlighted, with a popup explaining its meaning, register and usage">

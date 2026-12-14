@@ -262,7 +262,8 @@ async function clickWord(e, el) {
   if (window.getSelection().toString().trim().includes(' ')) return;
   const key = el.dataset.key;
   const line = S.data.lesson.lines[el.dataset.line];
-  const g = S.gloss.get(key);
+  const ready = S.data.lesson.words?.[el.dataset.line]?.[key];  // translated when the lesson was prepared
+  const g = S.gloss.get(key) || (ready && { term: el.dataset.word, meaning: ready.meaning, note: ready.base_form ? '→ ' + ready.base_form : '' });
   const term = g ? g.term : el.dataset.word;
   if (S.marks.has(key)) { return showPop(el, term, g, key, line.text, true); }
   S.marks.add(key); refreshMarks();
