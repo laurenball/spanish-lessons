@@ -118,7 +118,8 @@ everyday life in Buenos Aires.
 
 Click any word you don't know and it's highlighted and explained in the context of that sentence, with
 its register (neutral, Rioplatense, lunfardo, colloquial, Mexican) and its dictionary form. Select several
-words to ask about a whole phrase. Everything you mark is saved, and comes back in later lessons until you
+words to ask about a whole phrase. The explanation is based on the lesson's own translation and glossary,
+not on the sentence alone. Everything you mark is saved, and comes back in later lessons until you
 mark it as learned.
 
 <img src="docs/screenshots/word.png" width="640" alt="The phrase 'vienen con gimnasio' highlighted, with a popup explaining its meaning, register and usage">
@@ -167,6 +168,8 @@ flowchart LR
   J["launchd, every 30 min<br/>check.py"] -->|"morning, no lesson yet"| G["core.generate()"]
   G -->|"prompt: story so far, words due for review,<br/>difficulty, what's been taught"| C["claude -p<br/>(no tools)"]
   C -->|"lesson as JSON"| G
+  G -->|"check the lesson"| K["claude -p<br/>(web search only)"]
+  K -->|"corrections"| G
   G -->|"each line"| T["tts/speak.py<br/>(Kokoro, local)"]
   T -->|"one WAV per line"| D[("data/<br/>SQLite + lessons + audio")]
   G --> D
@@ -176,6 +179,10 @@ flowchart LR
   S -->|"explain a word, check writing"| C
 ```
 
+- **Every lesson is checked before you see it.** A second Claude call, with web search, looks for invented
+  slang, English idioms translated word for word, wrong meanings and shaky etymologies, and the lesson is
+  corrected. What it changed is kept under `corrections` in the lesson's JSON file. If the check can't run,
+  the page says so. It catches a lot, but it isn't a native speaker: it can still miss things.
 - **Lessons are structured data.** Claude returns one JSON object per lesson: the lines (with neutral
   rewrites and translations), a glossary with register labels, the lunfardo of the day, a grammar note,
   questions, a writing task and an updated story summary. The app records which slang and grammar topics

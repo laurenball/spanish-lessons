@@ -56,6 +56,22 @@ class CoreTest(unittest.TestCase):
         self.assertIn("presentation sheets", prompt)
         self.assertNotIn("bondi", prompt)
 
+    def test_lesson_check_corrects_problems(self):
+        lesson = {"lines": [{"text": "malo"}], "glossary": [{"term": "x"}]}
+        fixed = {"lines": [{"text": "bueno"}], "glossary": [{"term": "x"}]}
+        problems = [{"text": "malo", "problem": "invented", "fix": "bueno"}]
+        with mock.patch.object(core, "ask_claude", side_effect=[{"problems": problems}, fixed]) as ask:
+            out = core.check_lesson(lesson)
+        self.assertEqual(ask.call_args_list[0].kwargs["tools"], "WebSearch")
+        self.assertEqual(out, {**fixed, "checked": True, "corrections": problems})
+
+    def test_lesson_check_without_problems_or_on_failure_keeps_the_lesson(self):
+        lesson = {"lines": [{"text": "a"}], "glossary": [{"term": "x"}]}
+        with mock.patch.object(core, "ask_claude", return_value={"problems": []}):
+            self.assertEqual(core.check_lesson(lesson), {**lesson, "checked": True, "corrections": []})
+        with mock.patch.object(core, "ask_claude", side_effect=RuntimeError("offline")):
+            self.assertEqual(core.check_lesson(lesson), {**lesson, "checked": False})
+
     def test_review_spacing(self):
         # gaps after 0,1,2,3… reuses: 1, 2, 4, 7, 14, 30 days
         self.add_word("nuevo")                                    # never reused: due
