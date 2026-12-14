@@ -163,7 +163,7 @@ class Handler(BaseHTTPRequestHandler):
                 con.commit()
                 return self.send(200, {"ok": True})
             if url.path == "/api/explain":
-                return self.send(200, core.explain(b["term"], b.get("context", "")))
+                return self.send(200, core.explain(b["term"], b.get("context", ""), b.get("date")))
             if url.path == "/api/writing":
                 fb = core.check_writing(b["prompt"], b["answer"])
                 con.execute("INSERT OR REPLACE INTO writing VALUES(?,?,?,?,?)",

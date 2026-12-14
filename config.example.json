@@ -4,5 +4,5 @@
   "snooze_minutes": 120,
   "voice": "kokoro",
   "lesson_model": "",
-  "quick_model": "haiku"
+  "quick_model": "sonnet"
 }

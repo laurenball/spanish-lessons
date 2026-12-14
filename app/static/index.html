@@ -175,6 +175,7 @@ function renderLesson() {
       <div class="date">${esc(dateStr)}${S.date.length > 10 ? ' · charla extra #' + S.date.slice(11) : ''}${L.level ? ' · ' + esc(L.level) : ''}</div>
       <h1>${esc(L.title)}</h1>
       <p class="scene">${esc(L.scene)}</p>
+      ${L.checked === false ? '<p class="explain">⚠ The accuracy check couldn\'t run for this lesson, so treat its slang and idioms with caution.</p>' : ''}
       <div class="tools">
         <button class="btn" id="playAll">🔊 Escuchar todo</button>
         <button class="btn ${S.showNeutral ? 'on' : ''}" id="tN">Neutral</button>
@@ -285,7 +286,7 @@ async function showPop(el, term, g, key, context, already) {
   wire();
   if (!g) {
     try {
-      const info = await api('/api/explain', { term, context });
+      const info = await api('/api/explain', { term, context, date: S.date });
       S.gloss.set(key, { term, ...info });
       if (pop.style.display === 'block') { pop.innerHTML = body(info); wire(); }
       api('/api/update_word', { term, meaning: info.meaning, register: info.register, note: [info.base_form && '→ ' + info.base_form, info.note].filter(Boolean).join(' · ') });

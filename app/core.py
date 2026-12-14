@@ -33,7 +33,7 @@ DEFAULT_CONFIG = {
     "kokoro_voices": {"Juli": ["ef_dora", 1.0], "Caro": ["ef_dora", 1.05], "Mateo": ["em_alex", 1.0], "Rubén": ["em_santa", 0.92]},   # speaker name contains key -> [voice, speed]
     "kokoro_default": ["em_alex", 1.0],
     "lesson_model": "",         # "" = your default Claude model
-    "quick_model": "haiku",     # used for click-to-explain (fast)
+    "quick_model": "sonnet",    # used for click-to-explain; smaller models invent slang meanings
 }
 
 
@@ -127,12 +127,14 @@ def norm(term):
 
 # ---------------------------------------------------------------- claude
 
-def ask_claude(prompt, system, model=""):
-    """Run `claude -p` with no tools and return the parsed JSON it produces."""
+def ask_claude(prompt, system, model="", tools=""):
+    """Run `claude -p` with no tools (or only the ones named) and return the parsed JSON it produces."""
     cfg = config()
-    cmd = [cfg["claude_path"], "-p", "--tools", "", "--no-session-persistence",
+    cmd = [cfg["claude_path"], "-p", "--tools", tools, "--no-session-persistence",
            "--strict-mcp-config", "--output-format", "text",
            "--system-prompt", system]
+    if tools:
+        cmd += ["--allowedTools", tools]
     if model:
         cmd += ["--model", model]
     env = dict(os.environ)
@@ -171,7 +173,9 @@ Language rules:
 - Natural, casual, authentic dialogue. No textbook stiffness. Pitch vocabulary and grammar at the level given in each request.
 - Lunfardo/slang should appear in context naturally, with meaning inferable from context when possible.
 - For EVERY line spoken in Rioplatense, give a "neutral" rewrite (tú forms, neutral vocabulary). For neutral lines set "neutral" to null.
-- Accents and punctuation must be correct (¿ ¡ á é í ó ú ñ)."""
+- Accents and punctuation must be correct (¿ ¡ á é í ó ú ñ).
+- Never invent slang. Only use lunfardo, idioms and meanings you are certain are in real, common use in Buenos Aires; the learner can't tell when something is made up. Don't translate English idioms into Spanish. If in doubt, use a plainer expression.
+- Etymologies: state only what is well documented. Otherwise write "Origin uncertain" instead of guessing."""
 
 LESSON_SHAPE = """{
   "title": "short Spanish title",
@@ -194,6 +198,44 @@ LESSON_SHAPE = """{
   "review_words_used": ["review words you actually worked in"],
   "story_summary": "updated running summary of the whole series so far, max 120 words, English"
 }"""
+
+
+CHECK_SYSTEM = """You are a skeptical porteño editor checking a Spanish lesson before a learner sees it. The learner can't tell when slang is made up, so you must catch it. You have web search. Output ONLY a JSON object, no prose, no code fences."""
+
+
+def check_lesson(lesson):
+    """Second opinion on a new lesson, with web search: invented slang, calques, wrong meanings, shaky etymologies.
+    Returns the lesson, corrected if needed, with "checked": True; or False if the check couldn't be completed."""
+    try:
+        found = ask_claude(f"""Check the Spanish in this lesson.
+
+1. Every idiom, slang word and fixed expression in the dialogue, glossary and lunfardo_del_dia: is it really used in Argentina (or in Mexico, for Mateo's Mexicanisms), with that meaning? Look especially for English idioms translated word for word. Search the web for the lunfardo_del_dia terms and for anything you aren't certain of (dictionaries of argentinismos, the DLE, forums, Argentine press).
+2. Do the glossary meanings, English translations and neutral rewrites match the dialogue?
+3. Are the etymologies well documented? If not, they must say the origin is uncertain.
+
+Report only real problems, not matters of taste. An expression for which you find no evidence of real use is a problem.
+
+Lesson:
+{json.dumps(lesson, ensure_ascii=False)}
+
+Return JSON: {{"problems": [{{"text": "exact text that is wrong", "problem": "what is wrong", "fix": "what to write instead"}}]}} (an empty list if there are none)""",
+                           CHECK_SYSTEM, config()["lesson_model"], tools="WebSearch")["problems"]
+        if found:
+            fixed = ask_claude(f"""An editor found problems in this lesson. Correct every one of them, everywhere it appears (dialogue, neutral rewrite, translation, glossary, questions, review_words_used), and change nothing else. If a lunfardo_del_dia entry is not real, replace it with a real one that appears in the dialogue, or remove it.
+
+Problems:
+{json.dumps(found, ensure_ascii=False)}
+
+Lesson:
+{json.dumps(lesson, ensure_ascii=False)}
+
+Return the whole corrected lesson as JSON with exactly the same shape.""", LESSON_SYSTEM, config()["lesson_model"])
+            assert fixed.get("lines") and fixed.get("glossary")
+            lesson = fixed
+        return {**lesson, "checked": True, "corrections": found}
+    except Exception as e:
+        print(f"lesson check failed: {e}")
+        return {**lesson, "checked": False}
 
 
 def review_candidates(con, n=6):
@@ -407,6 +449,9 @@ def generate(date=None, force=False):
                 last = e
         if lesson is None:
             raise RuntimeError(f"lesson generation failed: {last}")
+        LOCK.touch()  # the check takes a few minutes: keep the lock fresh
+        lesson = check_lesson(lesson)
+        LOCK.touch()
         lesson["date"] = date
         lesson["level"] = level
         make_audio(lesson, date)  # before saving, so the lesson appears with its audio ready
@@ -431,18 +476,44 @@ def generate(date=None, force=False):
 
 # ---------------------------------------------------------------- explain / writing
 
-EXPLAIN_SYSTEM = """You are a concise Spanish tutor specialising in Rioplatense Spanish and lunfardo. Output ONLY JSON, no code fences."""
+EXPLAIN_SYSTEM = """You are a concise, careful Spanish tutor specialising in Rioplatense Spanish and lunfardo. Output ONLY JSON, no code fences.
+Accuracy matters more than anything: the learner can't tell when something is made up.
+- Never invent a slang meaning. Most words in these dialogues are ordinary Spanish: call a word lunfardo or rioplatense only if you are certain that word itself is, not because the sentence around it is.
+- The lesson's own translation and glossary show what the sentence means. Your explanation must agree with them.
+- If you are not certain of a usage or an origin, say so in the note instead of guessing."""
 
 
-def explain(term, context):
-    key = norm(term) + "||" + context
+def explain_context(context, lesson_id):
+    """What the lesson itself says about this sentence: scene, dialogue around it, translation, glossary."""
+    lesson = load_lesson(lesson_id) if lesson_id else None
+    lines = lesson["lines"] if lesson else []
+    i = next((i for i, l in enumerate(lines) if l["text"] == context), None)
+    if i is None:
+        return ""
+    around = "\n".join(f"{l['speaker']}: {l['text']} [{l['en']}]" for l in lines[max(0, i - 4):i + 3])
+    glossary = [g for g in lesson.get("glossary", []) if norm(g["term"]) in norm(context)]
+    return f"""
+Scene: {lesson.get("scene_en") or lesson.get("scene", "")}
+Dialogue around it, with translations:
+{around}
+Who is speaking: {lines[i]["speaker"]} (Mateo is Mexican, from Guadalajara; Juli and Don Rubén are porteños; Caro is from Córdoba, Argentina)
+The sentence in neutral Spanish: {lines[i].get("neutral") or "(already neutral)"}
+Glossary for this sentence: {json.dumps(glossary, ensure_ascii=False)}
+"""
+
+
+def explain(term, context, lesson_id=None):
+    # "v2": explanations cached before the lesson context was included can be wrong, so they're not reused
+    key = "v2||" + norm(term) + "||" + context
     con = db()
     row = con.execute("SELECT value FROM explain_cache WHERE key=?", (key,)).fetchone()
     if row:
         return json.loads(row["value"])
     res = ask_claude(
         f"""Explain the Spanish word or phrase "{term}" as used in this sentence: "{context}"
-Return JSON: {{"meaning": "English meaning in this context", "register": "neutral|rioplatense|lunfardo|coloquial|mexicano", "base_form": "dictionary form / infinitive if different, else empty", "note": "one short sentence: grammar, usage, or neutral equivalent if it's regional"}}""",
+{explain_context(context, lesson_id)}
+Explain only "{term}", not the whole sentence.
+Return JSON: {{"meaning": "short English meaning in this context", "register": "neutral|rioplatense|lunfardo|coloquial|mexicano", "base_form": "dictionary form / infinitive if different, else empty", "note": "one short sentence: grammar, usage, or neutral equivalent if it's regional"}}""",
         EXPLAIN_SYSTEM, config()["quick_model"])
     con.execute("INSERT OR REPLACE INTO explain_cache VALUES(?,?)", (key, json.dumps(res, ensure_ascii=False)))
     con.commit()

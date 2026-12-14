@@ -41,6 +41,21 @@ class CoreTest(unittest.TestCase):
         self.assertEqual(core.norm("  ¿Bárbaro?! "), "bárbaro")
         self.assertEqual(core.norm("Vienen  con gimnasio."), "vienen con gimnasio")
 
+    def test_explain_is_given_the_lessons_own_translation(self):
+        text = "Sacate las zapatillas, que me vas a mojar las láminas."
+        core.lesson_path("2026-01-01").write_text(json.dumps({
+            "scene": "s", "lines": [{"speaker": "Juli", "text": text, "neutral": "n", "en": "get my prints wet"}],
+            "glossary": [{"term": "láminas", "meaning": "presentation sheets"}, {"term": "bondi", "meaning": "bus"}]}))
+        with mock.patch.object(core, "ask_claude", return_value={"meaning": "m"}) as ask:
+            core.explain("láminas", text, "2026-01-01")
+            core.explain("láminas", text, "2026-01-01")   # cached
+            core.explain("otra", "not in any lesson")      # still works without a lesson
+        self.assertEqual(ask.call_count, 2)
+        prompt = ask.call_args_list[0].args[0]
+        self.assertIn("get my prints wet", prompt)
+        self.assertIn("presentation sheets", prompt)
+        self.assertNotIn("bondi", prompt)
+
     def test_review_spacing(self):
         # gaps after 0,1,2,3… reuses: 1, 2, 4, 7, 14, 30 days
         self.add_word("nuevo")                                    # never reused: due
