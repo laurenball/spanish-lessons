@@ -219,7 +219,7 @@ Report only real problems, not matters of taste. An expression for which you fin
 Lesson:
 {json.dumps(lesson, ensure_ascii=False)}
 
-Return JSON: {{"problems": [{{"text": "exact text that is wrong", "problem": "what is wrong", "fix": "what to write instead"}}]}} (an empty list if there are none)""",
+Return JSON: {{"problems": [{{"text": "exact text that is wrong", "problem": "what is wrong", "fix": "what to write instead", "not_real": "if a glossary term or review word is itself an invented expression: that term, exactly as listed; else empty"}}]}} (an empty list if there are none)""",
                            CHECK_SYSTEM, config()["lesson_model"], tools="WebSearch")["problems"]
         if found:
             fixed = ask_claude(f"""An editor found problems in this lesson. Correct every one of them, everywhere it appears (dialogue, neutral rewrite, translation, glossary, questions, review_words_used), and change nothing else. If a lunfardo_del_dia entry is not real, replace it with a real one that appears in the dialogue, or remove it.
@@ -237,6 +237,14 @@ Return the whole corrected lesson as JSON with exactly the same shape.""", LESSO
     except Exception as e:
         print(f"lesson check failed: {e}")
         return {**lesson, "checked": False}
+
+
+def retire_invented(con, lesson):
+    """A saved word the check found to be invented must not come back as review: mark it learned and say why."""
+    for c in lesson.get("corrections") or []:
+        if c.get("not_real"):
+            con.execute("UPDATE words SET known=1, note=? WHERE norm=?",
+                        (f"Not a real expression, don't use it. {c.get('fix', '')}".strip(), norm(c["not_real"])))
 
 
 def review_candidates(con, n=6):
@@ -462,6 +470,7 @@ def generate(date=None, force=False):
         lesson_path(date).write_text(json.dumps(lesson, ensure_ascii=False, indent=2))
         con.execute("INSERT OR REPLACE INTO lessons(date,title,word_count,created_at) VALUES(?,?,?,?)",
                     (date, lesson.get("title"), count_words(lesson), now_iso()))
+        retire_invented(con, lesson)
         day = date[:10]
         for l in lesson.get("lunfardo_del_dia", []):
             con.execute("INSERT OR IGNORE INTO taught VALUES(?,?,?)", (l["term"], "lunfardo", date))

@@ -56,6 +56,12 @@ class CoreTest(unittest.TestCase):
         self.assertIn("presentation sheets", prompt)
         self.assertNotIn("bondi", prompt)
 
+    def test_invented_words_are_not_reviewed_again(self):
+        self.add_word("vienen con gimnasio")
+        self.add_word("bondi")
+        core.retire_invented(self.con, {"corrections": [{"not_real": "Vienen con gimnasio", "fix": "x"}, {"not_real": ""}]})
+        self.assertEqual([r["term"] for r in core.review_candidates(self.con)], ["bondi"])
+
     def test_translate_words(self):
         lesson = {"lines": [{"text": "¿Avisaste?"}, {"text": "Sí."}], "glossary": []}
         with mock.patch.object(core, "ask_claude", return_value={"0": {"Avisaste": ["you warned", "avisar"]}}):
