@@ -104,12 +104,14 @@ Each lesson is a short scene from an ongoing magical-realist story. Inés inheri
 San Telmo, Buenos Aires, where every room keeps its own city and year, and all the years share one kitchen. A
 developer wants to knock it down, and room 13 won't open. Behind the doors is the political, economic and
 cultural history of Argentina, Cuba and Puerto Rico, and the political history South America shares, from
-independence to the dictatorships, Plan Cóndor and exile.
+independence to the dictatorships, Plan Cóndor and exile. Indigenous perspectives run all the way through, along
+with a secret plan, centuries old, to bring back the Inca empire.
 
 Inés, an out-of-work journalist, speaks Rioplatense Spanish, with *vos*, *che* and lunfardo (Buenos Aires slang).
 Tomás, an archivist from Puebla, speaks neutral Latin American Spanish and now and then a Mexican expression.
 Regla, who read aloud to the workers of a Havana cigar factory, speaks Cuban Spanish, and Maelo, a cook and
-musician from Santurce, Puerto Rican Spanish.
+musician from Santurce, Puerto Rican Spanish. Amaru, who studies khipus,
+the knotted cords of the Andes, speaks Andean Peruvian Spanish and Quechua.
 
 <img src="docs/screenshots/lesson.png" width="720" alt="The top of a lesson: date, title, scene, buttons, and the first two lines of dialogue with an English translation and a marked phrase">
 

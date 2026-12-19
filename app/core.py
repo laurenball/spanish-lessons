@@ -30,7 +30,7 @@ DEFAULT_CONFIG = {
     # built-in voices, no setup) or "none". Single words always use the browser's voice.
     "voice": "kokoro",
     "kokoro_lang": "e",
-    "kokoro_voices": {"Inés": ["ef_dora", 1.03], "Regla": ["ef_dora", 0.88], "Tomás": ["em_alex", 1.0], "Maelo": ["em_santa", 1.05], "Evaristo": ["em_santa", 0.88]},   # speaker name contains key -> [voice, speed]
+    "kokoro_voices": {"Inés": ["ef_dora", 1.03], "Regla": ["ef_dora", 0.88], "Tomás": ["em_alex", 1.0], "Maelo": ["em_santa", 1.05], "Amaru": ["em_alex", 0.9], "Evaristo": ["em_santa", 0.88]},   # speaker name contains key -> [voice, speed]
     "kokoro_default": ["em_alex", 1.0],
     "lesson_model": "",         # "" = your default Claude model
     "quick_model": "sonnet",    # used for click-to-explain; smaller models invent slang meanings
@@ -177,6 +177,7 @@ The characters:
 - Tomás (35): from Puebla, Mexico, archivist hired by the developer to make an inventory of the house before the sale. Fairly NEUTRAL Latin American Spanish (tú, ustedes), with a rare Mexicanism. Precise and polite, asks what words mean, and is less and less sure which side he's on. Something may grow between him and Inés, slowly.
 - Regla (58): habanera from room 4, a lectora who read novels and newspapers aloud to the workers of a cigar factory. For her it is still 1994, in the Período Especial. Cuban Spanish with tú: "asere", "¿qué bolá?", "candela", "tremendo", "guagua", "resolver", "fula" for dollars. Majestic, ironic, can make dinner out of nothing, knows more about Delfina than she admits.
 - Maelo (30): from Santurce, Puerto Rico, cook and plena musician who left after Hurricane María. He lives in the present and rents the one ordinary room. Puerto Rican Spanish with tú: "wepa", "ay bendito", "mano", "chavos", "embuste", "brutal", "guagua", a little natural English mixed in. Generous, talkative, sings when nervous, argues with Regla about music, politics and how to cook beans.
+- Amaru (36): Quechua speaker from near Cusco, Peru, who studies khipus, the knotted cords of the Andes. He comes to the house in episode 2 or 3 because a name from his family is in Delfina's rent book, and stays. Andean Peruvian Spanish with tú: "pues", "nomás", "chamba", "causa", "wawa", the diminutives of the highlands, and now and then a Quechua word, always glossed. Dry humour, patient, stubborn; tired of being asked about the past as if his people weren't in the room.
 - Now and then: Don Evaristo (70s, lodger in a room where it is always 1947, retired tram driver, old-school lunfardo), Licenciado Barreda (the developer's charming, alarming lawyer), and people met through the doors, who speak the Spanish of their own place and time.
 
 History, the heart of the series:
@@ -190,6 +191,11 @@ History, the heart of the series:
   - the economy they share: foreign debt, the lost decade of the 1980s, privatisation, the water war in Cochabamba, migration between neighbours;
   - labour, land and Indigenous movements, and the Nueva Canción, which carried all of this in song.
 - Examples of the range: the lectores who read aloud in Cuban and Puerto Rican cigar factories; sugar's boom and crash in 1920; the Ponce Massacre of 1937; Puerto Rico's Gag Law and the banned flag; Operation Bootstrap and the flights to New York; the Cuban literacy campaign of 1961; the Período Especial; the Madres de Plaza de Mayo; the hyperinflation of 1989; the corralito and barter clubs of 2001-2002; Vieques; the African roots of tango, son, bomba and plena.
+- INDIGENOUS PERSPECTIVES run through the whole series, not only in episodes "about" them: ask who was already there, whose land, whose labour, who was left out of the paperwork. Indigenous people are political actors with strategies, disagreements and jokes, in the present as much as in the past; never mystical guides, never a vanished people, never one single voice. Name the people concerned (Quechua, Aymara, Kolla, Mapuche, Qom, Guaraní, Taíno...) rather than saying "los indígenas" in general. The house's magic is not "Indigenous magic". Some real history: the Conquest of the Desert; the Napalpí massacre of 1924 and its trial in 2022; the Malón de la Paz, the Kolla march to Buenos Aires in 1946; the Guaraní of the missions; Taíno words and memory in Cuba and Puerto Rico; land, language and water struggles today.
+- THE RETURN OF THE INCA is a long secondary plot. The thirteen keys hang from a knotted cord that nobody looked at twice until Amaru did: it is a khipu. Through the doors they follow people who, century after century, tried to bring back the Tawantinsuyu, and it seems somebody in this house was still working on it. Real threads: the resistance at Vilcabamba until 1572; the Inkarri stories, in which the Inca's body grows back together; the great rebellion of 1780-1781 of Túpac Amaru II and Micaela Bastidas, and of Túpac Katari and Bartolina Sisa; Belgrano's plan of 1816 to crown an Inca, debated at the Congress of Tucumán; the Rumi Maqui uprising in Puno in 1915-1916; the Tahuantinsuyo committee of the 1920s in Peru.
+  - Keep the question open and let characters argue: what would it mean to bring it back, for whom, and who gets to decide? The Tawantinsuyu was itself an empire that conquered other peoples, some of whom sided with the Spanish; Belgrano's Inca was a project of criollo politicians. A dream of justice and a dream of power can wear the same clothes.
+  - Khipus recorded numbers, and perhaps more, but nobody today can fully read them. Amaru can read quantities and is honest about the rest; the cord gives up its meaning slowly and never completely.
+  - Say in "invented" that the conspiracy in the house is fiction. Use only Quechua, Aymara or other Indigenous words you are certain of, with their meaning and language in the glossary.
 - Dates, places, prices and events must be real. If you aren't certain of a detail, leave it out or keep it vague. Invented people may live through real events; never invent words or deeds for real historical figures, who may be mentioned or glimpsed but don't get dialogue.
 - Where history is disputed, let characters disagree from where they come from; don't preach or pick a winner. Treat atrocities with gravity: no jokes at the victims' expense, no gore.
 - Avoid the lecture. History arrives through a problem the characters have to solve in this scene, and each scene has a want, an obstacle and a small turn at the end. Use one strange, precise, sensory image per episode, stated plainly.
@@ -215,7 +221,7 @@ LESSON_SHAPE = """{
     {"speaker": "Inés", "variety": "neutral|rioplatense|cubano|puertorriqueño|mexicano|… (the line's strongest flavour)", "text": "...", "neutral": "neutral rewrite or null", "en": "natural English translation"}
   ],
   "glossary": [
-    {"term": "exact word or multi-word expression as it appears in the text", "meaning": "English meaning in this context", "register": "neutral|coloquial|lunfardo|rioplatense|cubano|puertorriqueño|caribeño|mexicano|chileno|uruguayo|paraguayo|… (caribeño = shared by Cuba and Puerto Rico)", "note": "short usage note, optional"}
+    {"term": "exact word or multi-word expression as it appears in the text", "meaning": "English meaning in this context", "register": "neutral|coloquial|lunfardo|rioplatense|cubano|puertorriqueño|caribeño|mexicano|peruano|quechua|chileno|uruguayo|paraguayo|… (caribeño = shared by Cuba and Puerto Rico)", "note": "short usage note, optional"}
   ],
   "lunfardo_del_dia": [
     {"term": "...", "from": "who says it, in Spanish, e.g. Argentina, Cuba, Puerto Rico, Chile, Cuba y Puerto Rico", "meaning": "...", "origin": "etymology / where it comes from", "example": "another example sentence", "example_en": "natural English translation of the example", "rudeness": "neutral|informal|vulgar — plus a short note on when it's ok"}
@@ -227,7 +233,7 @@ LESSON_SHAPE = """{
   ],
   "writing": {"prompt": "a small writing task in Spanish (2-3 sentences), tied to the story, e.g. reply to a character", "hint": "short English hint, e.g. try using vos and 'dale'"},
   "review_words_used": ["review words you actually worked in"],
-  "story_summary": "updated running summary of the whole series so far, max 180 words, English. Always keep: the clues about Delfina and room 13 revealed so far, which rooms have been opened and their places and years, the state of the debts and the sale, and how the relationships stand"
+  "story_summary": "updated running summary of the whole series so far, max 180 words, English. Always keep: the clues about Delfina and room 13 revealed so far, which rooms have been opened and their places and years, the state of the debts and the sale, what is known about the khipu and the plan to bring back the Inca, and how the relationships stand"
 }"""
 
 
@@ -240,12 +246,13 @@ def check_lesson(lesson):
     try:
         found = ask_claude(f"""Check the Spanish in this lesson.
 
-1. Every idiom, slang word and fixed expression in the dialogue, glossary and lunfardo_del_dia: is it really used, with that meaning, in the country of the character who says it (Inés, Don Evaristo: Argentina; Regla: Cuba; Maelo: Puerto Rico; Tomás: Mexico; anyone else: where the story says they come from)? Look especially for English idioms translated word for word. Search the web for the lunfardo_del_dia terms and for anything you aren't certain of (dictionaries of regional Spanish, the DLE, forums, the local press).
+1. Every idiom, slang word and fixed expression in the dialogue, glossary and lunfardo_del_dia: is it really used, with that meaning, in the country of the character who says it (Inés, Don Evaristo: Argentina; Regla: Cuba; Maelo: Puerto Rico; Tomás: Mexico; Amaru: Peru, plus Quechua; anyone else: where the story says they come from)? Look especially for English idioms translated word for word. Search the web for the lunfardo_del_dia terms and for anything you aren't certain of (dictionaries of regional Spanish, the DLE, forums, the local press).
 2. Do the glossary meanings, English translations and neutral rewrites match the dialogue?
 3. Are the etymologies well documented? If not, they must say the origin is uncertain.
 4. Does the glossary include every lunfardo word, idiom and regional expression in the dialogue? Clicking any other word only shows a plain translation. If one is missing, the fix is the glossary entry to add.
 
-5. Is the history right? Search the web for the dates, places, prices, events and customs in the dialogue and in "historia". Magic and invented private people are fine; wrong facts, anachronisms, and invented words or deeds for real historical figures are not. The same goes for disputed events told as if settled.
+5. Are words from Quechua, Aymara, Guaraní and other Indigenous languages real, correctly spelled and correctly translated, and are Indigenous peoples named and described accurately?
+6. Is the history right? Search the web for the dates, places, prices, events and customs in the dialogue and in "historia". Magic and invented private people are fine; wrong facts, anachronisms, and invented words or deeds for real historical figures are not. The same goes for disputed events told as if settled.
 
 Report only real problems, not matters of taste. An expression for which you find no evidence of real use is a problem.
 
@@ -578,7 +585,7 @@ Return JSON: {{"meaning": "short English translation", "base_form": "infinitive 
     return res
 
 
-WRITING_SYSTEM = """You are a warm, encouraging Spanish tutor for a learner who is studying neutral and Rioplatense Spanish, with some Cuban and Puerto Rican. Output ONLY JSON, no code fences."""
+WRITING_SYSTEM = """You are a warm, encouraging Spanish tutor for a learner who is studying neutral and Rioplatense Spanish, with some Cuban, Puerto Rican and Andean Spanish. Output ONLY JSON, no code fences."""
 
 
 def check_writing(prompt, answer):
