@@ -203,6 +203,10 @@ History, the heart of the series:
   - Land reform, honestly analysed: Mexico after 1917, Puerto Rico's 500-acre law and the Land Law of 1941, Bolivia 1953, Cuba 1959, Chile 1967-1973, Peru 1969, and Argentina, which never had a large one. Who got land, who didn't (often women and Indigenous communities), what happened to harvests, incomes and power, and what was missing: credit, water, roads, technical help, a real say.
   - Look forward: the series is also about building a better future. Draw real, usable insights about economics and well-being from what has been tried: secure communal titles and forests, cooperatives, managing shared water and pasture, fair credit, public health and schools, buen vivir / sumak kawsay in the constitutions of Ecuador and Bolivia, and the gap between those texts and practice. Use actual evidence, including costs, failures and mixed results; a hopeful idea is more interesting when someone in the kitchen asks who pays for it.
   - Keep it human and concrete: one field, one well, one family's accounts. One idea per episode is plenty; the threads take turns, they are never all in the same scene.
+- SOCIOLOGY is how the series thinks. Every episode has a social question under it: who has power here and why, which groups ally and which don't, who moves up, who is kept out, what people take for granted. Delfina's library is full of sociology books with her notes and arguments in the margins (her notes are fiction), and Inés is reading her way through them for clues.
+  - Torcuato S. Di Tella is the house favourite and comes back often: populism as a coalition between popular sectors and discontented parts of the elite and middle classes, people whose aspirations outrun their situation, the links between unions, parties and social classes, and comparison between Latin American countries.
+  - In conversation with him, in turn: Gino Germani on modernisation, internal migration and Peronism, and Murmis and Portantiero's answer to him; Guillermo O'Donnell on the bureaucratic-authoritarian state; Cardoso and Faletto on dependency; José Carlos Mariátegui on land and the Indigenous question; Aníbal Quijano on the coloniality of power; Silvia Rivera Cusicanqui on ch'ixi and on oral history; Pablo González Casanova on internal colonialism; Fernando Ortiz on transculturation, tobacco and sugar; José Luis González and Ángel Quintero Rivera on Puerto Rico; Elizabeth Jelin on memory; Maristella Svampa on extractivism; Javier Auyero on patronage and poor neighbourhoods.
+  - Let the idea explain something in the scene, and let someone disagree with it or find where it fails. In the dialogue people use plain words, not jargon; the theory goes in the "sociologia" card. Attribute only ideas you are certain the author held, paraphrase, and never invent quotations, titles or dates.
 - Dates, places, prices and events must be real. If you aren't certain of a detail, leave it out or keep it vague. Invented people may live through real events; never invent words or deeds for real historical figures, who may be mentioned or glimpsed but don't get dialogue.
 - Where history is disputed, let characters disagree from where they come from; don't preach or pick a winner. Treat atrocities with gravity: no jokes at the victims' expense, no gore.
 - Avoid the lecture. History arrives through a problem the characters have to solve in this scene, and each scene has a want, an obstacle and a small turn at the end. Use one strange, precise, sensory image per episode, stated plainly.
@@ -234,6 +238,7 @@ LESSON_SHAPE = """{
     {"term": "...", "from": "who says it, in Spanish, e.g. Argentina, Cuba, Puerto Rico, Chile, Cuba y Puerto Rico", "meaning": "...", "origin": "etymology / where it comes from", "example": "another example sentence", "example_en": "natural English translation of the example", "rudeness": "neutral|informal|vulgar — plus a short note on when it's ok"}
   ],
   "historia": {"title": "short Spanish title", "when_where": "e.g. Ponce, Puerto Rico, 1937", "body": "the real history behind the scene, in clear, neutral Spanish at the learner's level, 60-90 words: what happened, why, and what it meant for ordinary people", "body_en": "English translation of body", "hoy": "30-50 words in the same clear Spanish: what this history shows about today or about building something better, e.g. on land, the economy or well-being; based on real evidence, honest about limits and disagreement", "hoy_en": "English translation of hoy", "invented": "one short English sentence saying what in today's episode is invented"},
+  "sociologia": {"title": "short Spanish title naming the idea", "author": "thinker, and the work and year if you are certain of them", "body": "50-80 words in clear, neutral Spanish at the learner's level: the idea, and what it explains about today's scene and history", "body_en": "English translation of body", "critica": "one Spanish sentence: a real limit of the idea or an objection to it", "critica_en": "English translation of critica"},
   "grammar_note": {"title": "...", "body": "short explanation in English with Spanish examples (voseo, a tense, a structure seen in the text)"},
   "questions": [
     {"q": "comprehension question in Spanish", "options": ["a", "b", "c"], "answer": 0, "explain": "short English explanation"}
@@ -260,7 +265,8 @@ def check_lesson(lesson):
 
 5. Are words from Quechua, Aymara, Wichí, Guaraní and other Indigenous languages real, correctly spelled and correctly translated, and are Indigenous peoples named and described accurately?
 6. Are economic claims in "historia" (its "hoy" part too), such as the results of a land reform, supported by evidence, with no mixed or disputed result presented as certain?
-7. Is the history right? Search the web for the dates, places, prices, events and customs in the dialogue and in "historia". Magic and invented private people are fine; wrong facts, anachronisms, and invented words or deeds for real historical figures are not. The same goes for disputed events told as if settled.
+7. Does "sociologia" represent the author fairly: did they really hold this idea, in that work, at that date, and is the objection a real one? Search the web. Invented quotations are a problem.
+8. Is the history right? Search the web for the dates, places, prices, events and customs in the dialogue and in "historia". Magic and invented private people are fine; wrong facts, anachronisms, and invented words or deeds for real historical figures are not. The same goes for disputed events told as if settled.
 
 Report only real problems, not matters of taste. An expression for which you find no evidence of real use is a problem.
 
@@ -270,7 +276,7 @@ Lesson:
 Return JSON: {{"problems": [{{"text": "exact text that is wrong", "problem": "what is wrong", "fix": "what to write instead", "not_real": "if a glossary term or review word is itself an invented expression: that term, exactly as listed; else empty"}}]}} (an empty list if there are none)""",
                            CHECK_SYSTEM, config()["lesson_model"], tools="WebSearch")["problems"]
         if found:
-            fixed = ask_claude(f"""An editor found problems in this lesson. Correct every one of them, everywhere it appears (dialogue, neutral rewrite, translation, glossary, historia, questions, story_summary, review_words_used), and change nothing else. If a lunfardo_del_dia entry is not real, replace it with a real one that appears in the dialogue, or remove it.
+            fixed = ask_claude(f"""An editor found problems in this lesson. Correct every one of them, everywhere it appears (dialogue, neutral rewrite, translation, glossary, historia, sociologia, questions, story_summary, review_words_used), and change nothing else. If a lunfardo_del_dia entry is not real, replace it with a real one that appears in the dialogue, or remove it.
 
 Problems:
 {json.dumps(found, ensure_ascii=False)}
@@ -431,6 +437,7 @@ def build_lesson_prompt(con, lesson_id=None):
     lunf = [r["term"] for r in con.execute("SELECT term FROM taught WHERE kind='lunfardo' ORDER BY date DESC LIMIT 60")]
     grammar = [r["term"] for r in con.execute("SELECT term FROM taught WHERE kind='grammar' ORDER BY date DESC LIMIT 20")]
     history = [r["term"] for r in con.execute("SELECT term FROM taught WHERE kind='historia' ORDER BY date DESC LIMIT 60")]
+    sociology = [r["term"] for r in con.execute("SELECT term FROM taught WHERE kind='sociologia' ORDER BY date DESC LIMIT 60")]
     review = review_candidates(con)
     rate = unknown_rate(con)
     writing = con.execute("SELECT feedback FROM writing ORDER BY date DESC LIMIT 3").fetchall()
@@ -463,6 +470,7 @@ Words the learner marked as unknown — weave these naturally into the dialogue 
 {json.dumps([{'term': r['term'], 'meaning': r['meaning']} for r in review], ensure_ascii=False) if review else 'none yet'}
 
 History already covered (pick something new, and vary the country and whether it is political, economic or cultural): {history or 'none yet'}
+Sociological ideas already covered (pick a new idea; an author can come back with a different one): {sociology or 'none yet'}
 Slang already taught in "lunfardo_del_dia" (pick NEW ones, 1 or 2, from the country of anyone in the scene, they must appear in the dialogue): {lunf or 'none yet'}
 Grammar notes already covered (pick a new topic): {grammar or 'none yet'}
 Recent writing mistakes to gently target (optional): {mistakes or 'none yet'}
@@ -529,6 +537,10 @@ def generate(date=None, force=False):
             h = lesson["historia"]
             con.execute("INSERT OR IGNORE INTO taught VALUES(?,?,?)",
                         (" · ".join(x for x in (h.get("title"), h.get("when_where")) if x), "historia", date))
+        if lesson.get("sociologia"):
+            x = lesson["sociologia"]
+            con.execute("INSERT OR IGNORE INTO taught VALUES(?,?,?)",
+                        (" · ".join(v for v in (x.get("title"), x.get("author")) if v), "sociologia", date))
         if lesson.get("grammar_note"):
             con.execute("INSERT OR IGNORE INTO taught VALUES(?,?,?)", (lesson["grammar_note"]["title"], "grammar", date))
         for term in lesson.get("review_words_used", []):

@@ -95,12 +95,15 @@ class CoreTest(unittest.TestCase):
 
     def test_history_is_recorded_and_not_repeated(self):
         lesson = {"title": "t", "lines": [{"speaker": "Maelo", "text": "Wepa"}], "glossary": [{"term": "Wepa"}],
-                  "historia": {"title": "La Ley de la Mordaza", "when_where": "Puerto Rico, 1948"}}
+                  "historia": {"title": "La Ley de la Mordaza", "when_where": "Puerto Rico, 1948"},
+                  "sociologia": {"title": "La coalición populista", "author": "Torcuato Di Tella"}}
         with mock.patch.object(core, "ask_claude", return_value=lesson), \
                 mock.patch.object(core, "check_lesson", side_effect=lambda l: l), \
                 mock.patch.object(core, "translate_words", return_value=[]), mock.patch.object(core, "make_audio"):
             core.generate("2026-01-01")
-        self.assertIn("La Ley de la Mordaza · Puerto Rico, 1948", core.build_lesson_prompt(core.db()))
+        prompt = core.build_lesson_prompt(core.db())
+        self.assertIn("La Ley de la Mordaza · Puerto Rico, 1948", prompt)
+        self.assertIn("La coalición populista · Torcuato Di Tella", prompt)
 
     def test_unknown_rate(self):
         self.assertIsNone(core.unknown_rate(self.con))

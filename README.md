@@ -146,6 +146,11 @@ how rude they are, so you know when you can use them.
 The real history behind the scene and what it shows about today, in Spanish with an English translation, and a line saying what the episode
 made up.
 
+### Sociología
+
+One idea from a sociologist or social thinker, often Torcuato Di Tella, that helps explain the scene, with a real
+objection to it.
+
 ### Grammar and questions
 
 A short grammar note about a structure that appeared in that day's conversation, and two comprehension
@@ -200,7 +205,7 @@ flowchart LR
   the page says so. It catches a lot, but it isn't a native speaker: it can still miss things.
 - **Lessons are structured data.** Claude returns one JSON object per lesson: the lines (with neutral
   rewrites and translations), a glossary with register labels, the slang of the day, the real history, a grammar note,
-  questions, a writing task and an updated story summary. The app records which slang, history and grammar topics
+  questions, a writing task and an updated story summary. The app records which slang, history, sociology and grammar topics
   have been taught, so the next lesson picks new ones. Parsing tolerates code fences and stray text, and
   generation retries once.
 - **Spaced review from your clicks.** A marked word is due again after 1, 2, 4, 7, 14 and then 30 days,

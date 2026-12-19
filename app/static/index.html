@@ -196,6 +196,11 @@ function renderLesson() {
       ${L.historia.hoy ? `<p style="margin:8px 0"><b>Y hoy:</b> ${esc(L.historia.hoy)}</p>` : ''}
       ${L.historia.body_en ? `<details class="hint"><summary>English</summary><p style="margin:6px 0">${esc(L.historia.body_en)}</p>${L.historia.hoy_en ? `<p style="margin:6px 0">${esc(L.historia.hoy_en)}</p>` : ''}</details>` : ''}
       ${L.historia.invented ? `<p class="hint" style="margin:8px 0 0">🗝 ${esc(L.historia.invented)}</p>` : ''}</div>` : ''}
+    ${L.sociologia ? `<div class="card"><h2>Sociología · ${esc(L.sociologia.title)}</h2>
+      ${L.sociologia.author ? `<div class="hint">${esc(L.sociologia.author)}</div>` : ''}
+      <p style="margin:8px 0">${esc(L.sociologia.body)}</p>
+      ${L.sociologia.critica ? `<p style="margin:8px 0"><b>Pero:</b> ${esc(L.sociologia.critica)}</p>` : ''}
+      ${L.sociologia.body_en ? `<details class="hint"><summary>English</summary><p style="margin:6px 0">${esc(L.sociologia.body_en)}</p>${L.sociologia.critica_en ? `<p style="margin:6px 0">${esc(L.sociologia.critica_en)}</p>` : ''}</details>` : ''}</div>` : ''}
     ${L.grammar_note ? `<div class="card"><h2>Gramática · ${esc(L.grammar_note.title)}</h2><div style="white-space:pre-line">${esc(L.grammar_note.body)}</div></div>` : ''}
     <div class="card"><h2>¿Entendiste?</h2>${(L.questions || []).map((q, i) => `
       <div class="q" data-q="${i}"><p>${i + 1}. ${esc(q.q)}</p>
