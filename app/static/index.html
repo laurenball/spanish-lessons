@@ -43,6 +43,7 @@ h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: v
 .line:first-child { border-top: 0; }
 .who { font-size: 13px; font-weight: 600; padding-top: 4px; }
 .who.rioplatense { color: var(--porteno); }
+.who.regional { color: var(--lunf); }
 .who small { display: block; font-weight: 400; color: var(--muted); font-size: 11px; }
 .text { font: 19px/1.6 "Iowan Old Style", Georgia, serif; }
 .w { cursor: pointer; border-radius: 3px; transition: background .1s; }
@@ -152,7 +153,7 @@ async function loadLesson(date) {
   const d = await api('/api/lesson' + (date ? '?date=' + date : ''));
   if (d.status === 'generating') {
     main.innerHTML = `<div class="card spinner"><div><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
-      <p>Juli y Mateo están preparando la charla de hoy…<br><span class="hint">Tarda uno o dos minutos.</span></p></div>`;
+      <p>En la pensión están poniendo la mesa…<br><span class="hint">Tarda uno o dos minutos.</span></p></div>`;
     setTimeout(() => S.tab === 'hoy' && loadLesson(date), 5000);
     return;
   }
@@ -180,15 +181,20 @@ function renderLesson() {
         <button class="btn" id="playAll">🔊 Escuchar todo</button>
         <button class="btn ${S.showNeutral ? 'on' : ''}" id="tN">Neutral</button>
         <button class="btn ${S.showEN ? 'on' : ''}" id="tE">English</button>
-        <button class="btn ${S.hiLunf ? 'on' : ''}" id="tL">Resaltar lunfardo</button>
+        <button class="btn ${S.hiLunf ? 'on' : ''}" id="tL">Resaltar jerga</button>
       </div>
       <p class="hint" style="margin:12px 0 0">Tocá una palabra que no conocés para marcarla. Seleccioná varias para preguntar por una frase entera.</p>
     </div>
     <div class="card" id="dialogue">${L.lines.map((l, i) => lineHTML(l, i, lunfTerms)).join('')}</div>
-    ${L.lunfardo_del_dia?.length ? `<div class="card"><h2>Lunfardo del día</h2>${L.lunfardo_del_dia.map(x => `
-      <div class="lunf"><div class="t">${esc(x.term)} <span class="tag lunfardo">${esc(x.rudeness?.split(/[ :—-]/)[0] || '')}</span></div>
+    ${L.lunfardo_del_dia?.length ? `<div class="card"><h2>Jerga del día</h2>${L.lunfardo_del_dia.map(x => `
+      <div class="lunf"><div class="t">${esc(x.term)} <span class="tag lunfardo">${esc(x.rudeness?.split(/[ :—-]/)[0] || '')}</span>${x.from ? `<span class="tag">${esc(x.from)}</span>` : ''}</div>
       <div>${esc(x.meaning)}</div><div class="hint">${esc(x.origin)}</div>
       <div style="font-style:italic;margin-top:4px">«${esc(x.example)}»</div>${x.example_en ? `<div class="hint">${esc(x.example_en)}</div>` : ''}<div class="hint">${esc(x.rudeness)}</div></div>`).join('')}</div>` : ''}
+    ${L.historia ? `<div class="card"><h2>La historia real · ${esc(L.historia.title)}</h2>
+      ${L.historia.when_where ? `<div class="hint">${esc(L.historia.when_where)}</div>` : ''}
+      <p style="margin:8px 0">${esc(L.historia.body)}</p>
+      ${L.historia.body_en ? `<details class="hint"><summary>English</summary><p style="margin:6px 0">${esc(L.historia.body_en)}</p></details>` : ''}
+      ${L.historia.invented ? `<p class="hint" style="margin:8px 0 0">🗝 ${esc(L.historia.invented)}</p>` : ''}</div>` : ''}
     ${L.grammar_note ? `<div class="card"><h2>Gramática · ${esc(L.grammar_note.title)}</h2><div style="white-space:pre-line">${esc(L.grammar_note.body)}</div></div>` : ''}
     <div class="card"><h2>¿Entendiste?</h2>${(L.questions || []).map((q, i) => `
       <div class="q" data-q="${i}"><p>${i + 1}. ${esc(q.q)}</p>
@@ -213,11 +219,12 @@ function renderLesson() {
   renderFinish();
 }
 
-function lunfTermsNow() { return new Set([...S.gloss.values()].filter(g => g.register === 'lunfardo').map(g => norm(g.term))); }
+function lunfTermsNow() { return new Set([...S.gloss.values()].filter(g => g.register && !/^(neutral|coloquial|rioplatense)$/i.test(g.register)).map(g => norm(g.term))); }
 function lineHTML(l, i, lunfTerms) {
   const marked = [...S.marks].filter(k => k.includes(' ')).map(k => [l.text.toLowerCase().indexOf(k), k]).filter(([at]) => at >= 0)
     .map(([at, k]) => [at, at + k.length, k]);
-  const rp = l.variety === 'rioplatense';
+  const variety = l.variety || 'neutral';
+  const color = variety === 'rioplatense' ? 'rioplatense' : variety === 'neutral' ? '' : 'regional';
   // find multi-word glossary phrases inside this line
   const phrases = [...S.gloss.values()].filter(g => g.term.trim().includes(' '));
   const lower = l.text.toLowerCase();
@@ -238,7 +245,7 @@ function lineHTML(l, i, lunfTerms) {
   }
   html += esc(l.text.slice(last));
   return `<div class="line">
-    <div class="who ${rp ? 'rioplatense' : ''}">${esc(l.speaker)}<small>${rp ? 'rioplatense' : 'neutral'}</small></div>
+    <div class="who ${color}">${esc(l.speaker)}<small>${esc(variety)}</small></div>
     <div class="text">${html}</div>
     ${l.neutral ? `<div class="extra ${S.showNeutral ? 'show' : ''}" id="n${i}"><b>Neutral</b>${esc(l.neutral)}</div>` : ''}
     <div class="extra ${S.showEN ? 'show' : ''}" id="e${i}"><b>EN</b>${esc(l.en)}</div>
@@ -362,7 +369,7 @@ setInterval(() => {
 }, 250);
 function pickVoice(l) {
   const prefs = l.variety === 'rioplatense' ? ['es-AR', 'es-UY', 'es-MX', 'es-US', 'es-ES'] : ['es-MX', 'es-US', 'es-419', 'es-ES'];
-  const female = /Juli|Caro/.test(l.speaker);
+  const female = /Inés|Regla|Delfina|Juli|Caro/.test(l.speaker);
   for (const p of prefs) {
     const vs = voices.filter(v => v.lang.replace('_', '-') === p);
     if (vs.length) return vs.find(v => female === /Paulina|Mónica|Flo|Sandy|Shelley|Grandma|Isabela|Elena/.test(v.name)) || vs[0];

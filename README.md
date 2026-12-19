@@ -7,8 +7,8 @@ both reading and listening, with the English translation close by to keep you mo
 which keeps the cognitive load manageable for everyday use. You can click on any word or highlight any
 phrase to see its meaning and any context you need.
 
-The app, *Español del día*, is for learning Spanish, focusing on the Argentinian (Rioplatense) dialect and including Mexican
-Spanish, as well as neutral Spanish.
+The app, *Español del día*, is for learning Spanish, focusing on the Argentinian (Rioplatense) dialect and including Cuban,
+Puerto Rican and Mexican Spanish, as well as neutral Spanish.
 
 **How it works, briefly:** each morning a background job on your Mac asks Claude to write the day's
 lesson as structured data, built around the words you've marked as unknown and the level you've been
@@ -100,24 +100,29 @@ lesson again, so you never fall behind with a pile of unread lessons.
 
 ### The conversation
 
-Each lesson is a short scene from an ongoing story. Juli, a barista and design student from Buenos Aires,
-speaks Rioplatense Spanish, with *vos*, *che* and lunfardo (Buenos Aires slang). Mateo, who has just moved
-from Guadalajara, speaks neutral Latin American Spanish and now and then a Mexican expression. Don Rubén at
-the corner kiosco and Juli's roommate Caro drop in. The story carries on from day to day, with scenes from
-everyday life in Buenos Aires.
+Each lesson is a short scene from an ongoing magical-realist story. Inés inherits a crumbling boarding house in
+San Telmo, Buenos Aires, where every room keeps its own city and year, and all the years share one kitchen. A
+developer wants to knock it down, and room 13 won't open. Behind the doors is the political, economic and
+cultural history of Argentina, Cuba and Puerto Rico, and the political history South America shares, from
+independence to the dictatorships, Plan Cóndor and exile.
+
+Inés, an out-of-work journalist, speaks Rioplatense Spanish, with *vos*, *che* and lunfardo (Buenos Aires slang).
+Tomás, an archivist from Puebla, speaks neutral Latin American Spanish and now and then a Mexican expression.
+Regla, who read aloud to the workers of a Havana cigar factory, speaks Cuban Spanish, and Maelo, a cook and
+musician from Santurce, Puerto Rican Spanish.
 
 <img src="docs/screenshots/lesson.png" width="720" alt="The top of a lesson: date, title, scene, buttons, and the first two lines of dialogue with an English translation and a marked phrase">
 
 - 🔊 Every line can be played aloud, or the whole conversation at once, with a pause button.
 - **English** shows the translation under each line (or tap EN on a single line).
-- **Neutral** shows a neutral-Spanish version of every Rioplatense line, so you can see *vos querés* and
+- **Neutral** shows a neutral-Spanish version of every regional line, so you can see *vos querés* and
   *tú quieres* side by side.
-- **Resaltar lunfardo** underlines the slang in the dialogue.
+- **Resaltar jerga** underlines the slang and regional words in the dialogue.
 
 ### Tap a word or select a phrase
 
 Click any word you don't know and it's highlighted and explained in the context of that sentence, with
-its register (neutral, Rioplatense, lunfardo, colloquial, Mexican) and its dictionary form. Select several
+its register (neutral, Rioplatense, lunfardo, Cuban, Puerto Rican, colloquial, Mexican) and its dictionary form. Select several
 words to ask about a whole phrase. Slang is explained in the lesson's
 glossary and other words are translated when the lesson is prepared, so clicks are instant; a phrase you select
 takes a couple of seconds. Everything you mark is saved, and comes back in later lessons until you
@@ -125,12 +130,17 @@ mark it as learned.
 
 <img src="docs/screenshots/word.png" width="640" alt="The phrase 'vienen con gimnasio' highlighted, with a popup explaining its meaning, register and usage">
 
-### Lunfardo del día
+### Jerga del día
 
-One or two slang words from the dialogue, with their meaning, where they came from, another example, and
+One or two slang words from the dialogue, with their meaning, who says them, where they came from, another example, and
 how rude they are, so you know when you can use them.
 
 <img src="docs/screenshots/lunfardo.png" width="720" alt="Lunfardo del día: 'trucho' and 'rajar' with meaning, origin, an example sentence and a note on how informal they are">
+
+### La historia real
+
+The real history behind the scene, in Spanish with an English translation, and a line saying what the episode
+made up.
 
 ### Grammar and questions
 
@@ -181,19 +191,19 @@ flowchart LR
 ```
 
 - **Every lesson is checked before you see it.** A second Claude call, with web search, looks for invented
-  slang, English idioms translated word for word, wrong meanings and shaky etymologies, and the lesson is
+  slang, English idioms translated word for word, wrong meanings, shaky etymologies and wrong historical facts, and the lesson is
   corrected. What it changed is kept under `corrections` in the lesson's JSON file. If the check can't run,
   the page says so. It catches a lot, but it isn't a native speaker: it can still miss things.
 - **Lessons are structured data.** Claude returns one JSON object per lesson: the lines (with neutral
-  rewrites and translations), a glossary with register labels, the lunfardo of the day, a grammar note,
-  questions, a writing task and an updated story summary. The app records which slang and grammar topics
+  rewrites and translations), a glossary with register labels, the slang of the day, the real history, a grammar note,
+  questions, a writing task and an updated story summary. The app records which slang, history and grammar topics
   have been taught, so the next lesson picks new ones. Parsing tolerates code fences and stray text, and
   generation retries once.
 - **Spaced review from your clicks.** A marked word is due again after 1, 2, 4, 7, 14 and then 30 days,
   and is worked into a new scene each time, until you mark it learned.
 - **A level that moves.** `LEVELS` in `app/core.py` is the ladder and `update_level()` the rules for
   moving along it; the last rating and the share of words marked recently also fine-tune each lesson.
-- **A continuing story.** Each lesson rewrites a short running summary (at most 120 words), which keeps the
+- **A continuing story.** Each lesson rewrites a short running summary (at most 180 words), which keeps the
   characters and plot consistent without sending old lessons back to Claude.
 - **Small and local.** The app uses only the Python standard library and a single HTML page. Your words,
   progress, lessons and audio are in `data/` (SQLite and JSON) on your Mac. Only the lesson requests go to
@@ -233,7 +243,7 @@ Set `"voice"` in `config.json`, then run `./setup.sh` again.
 
 | `voice` | What it is | Setup |
 |---|---|---|
-| `"kokoro"` (default) | [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M), an open-source voice model (Apache 2.0) that runs on your Mac, offline and free. Juli, Mateo and Don Rubén each have their own voice. | Installed by `setup.sh` into `tts/.venv` |
+| `"kokoro"` (default) | [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M), an open-source voice model (Apache 2.0) that runs on your Mac, offline and free. The main characters differ in voice or speed. | Installed by `setup.sh` into `tts/.venv` |
 | `"mac"` | Your Mac's built-in voices. Better if you download an *Enhanced* or *Premium* Spanish voice: System Settings → Accessibility → Spoken Content → ⓘ next to System voice. | None |
 | `"none"` | No audio for lines. | None |
 

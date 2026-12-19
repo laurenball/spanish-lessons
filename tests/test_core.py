@@ -93,6 +93,15 @@ class CoreTest(unittest.TestCase):
         self.add_word("sabida", known=1)                          # learned: never reviewed
         self.assertEqual(sorted(r["term"] for r in core.review_candidates(self.con)), ["hace3", "nuevo"])
 
+    def test_history_is_recorded_and_not_repeated(self):
+        lesson = {"title": "t", "lines": [{"speaker": "Maelo", "text": "Wepa"}], "glossary": [{"term": "Wepa"}],
+                  "historia": {"title": "La Ley de la Mordaza", "when_where": "Puerto Rico, 1948"}}
+        with mock.patch.object(core, "ask_claude", return_value=lesson), \
+                mock.patch.object(core, "check_lesson", side_effect=lambda l: l), \
+                mock.patch.object(core, "translate_words", return_value=[]), mock.patch.object(core, "make_audio"):
+            core.generate("2026-01-01")
+        self.assertIn("La Ley de la Mordaza · Puerto Rico, 1948", core.build_lesson_prompt(core.db()))
+
     def test_unknown_rate(self):
         self.assertIsNone(core.unknown_rate(self.con))
         self.con.execute("INSERT INTO lessons(date, word_count, created_at, opened_at) VALUES('2026-01-01', 100, 'x', 'x')")

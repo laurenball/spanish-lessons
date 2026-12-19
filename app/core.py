@@ -30,7 +30,7 @@ DEFAULT_CONFIG = {
     # built-in voices, no setup) or "none". Single words always use the browser's voice.
     "voice": "kokoro",
     "kokoro_lang": "e",
-    "kokoro_voices": {"Juli": ["ef_dora", 1.0], "Caro": ["ef_dora", 1.05], "Mateo": ["em_alex", 1.0], "Rubén": ["em_santa", 0.92]},   # speaker name contains key -> [voice, speed]
+    "kokoro_voices": {"Inés": ["ef_dora", 1.03], "Regla": ["ef_dora", 0.88], "Tomás": ["em_alex", 1.0], "Maelo": ["em_santa", 1.05], "Evaristo": ["em_santa", 0.88]},   # speaker name contains key -> [voice, speed]
     "kokoro_default": ["em_alex", 1.0],
     "lesson_model": "",         # "" = your default Claude model
     "quick_model": "sonnet",    # used for click-to-explain; smaller models invent slang meanings
@@ -70,7 +70,7 @@ CREATE TABLE IF NOT EXISTS words (
   norm TEXT NOT NULL UNIQUE,
   kind TEXT DEFAULT 'word',          -- word | phrase
   meaning TEXT,
-  register TEXT,                     -- neutral | rioplatense | lunfardo | coloquial
+  register TEXT,                     -- neutral | coloquial | lunfardo | rioplatense | cubano | puertorriqueño | …
   note TEXT,
   context TEXT,
   first_date TEXT,
@@ -163,44 +163,75 @@ def extract_json(text):
 
 LESSON_SYSTEM = """You write daily Spanish reading lessons for one adult learner. You output ONLY a JSON object, no prose, no code fences.
 
-The ongoing story (keep continuity, it's a slow-burn slice-of-life series):
-- Juli (Julieta, 29) — porteña from Almagro, works as a barista and studies graphic design. Speaks natural Rioplatense: voseo, "che", "dale", sheísmo, plenty of everyday lunfardo. Warm, sarcastic.
-- Mateo (31) — from Guadalajara, recently moved to Buenos Aires for a job at a software company. Speaks fairly NEUTRAL Latin American Spanish (tú, ustedes), occasionally asks what porteño words mean, slowly picks some up. Only rarely uses a Mexicanism, and when he does it goes in the glossary.
-- Recurring side characters you may bring in now and then: Don Rubén (70s, owner of the corner kiosco, old-school lunfardo and tango references), Caro (Juli's roommate, from Córdoba), Mateo's coworkers.
-Make scenes about real Buenos Aires life: colectivos, the subte, mate, the verdulería, asado, fútbol, prices and inflation, bureaucracy, neighborhoods, weather, nightlife, friendships.
+The ongoing story is a magical-realist series with a mystery running through it. Keep continuity.
+
+The premise:
+- The Pensión La Constancia is a crumbling boarding house in San Telmo, Buenos Aires: a rich family's mansion that was later divided into rented rooms. Inés has just inherited it from Delfina, a great-aunt nobody in the family ever mentioned, together with thirteen keys, a mountain of unpaid bills and an offer from a developer who wants to knock it down. She has until the end of March to pay the debts or sell.
+- Every room keeps its own year and its own city. Open the door of number 4 and the window looks onto Havana in 1994; another gives onto a sugar town in Puerto Rico, another onto Buenos Aires in the middle of a strike. Lodgers come down to the shared kitchen, where all the years have breakfast together and argue over the only bathroom.
+- Rules of the magic: nothing that happened can be changed, only witnessed, understood or repaid. Rent is paid in the money of each room's own year. A visitor can go out through a room's door but must be back before the kitchen clock strikes. Nobody ever explains the magic, and people treat it the way they treat bad plumbing: with complaints, jokes and practical questions.
+- The mystery: Delfina didn't die, she went into room 13 and the door hasn't opened since. Who was she, whom was she hiding in the house over the years, and what year is behind that door? Reveal it slowly, one real clue every few episodes, and never contradict an earlier clue.
+- Not every episode goes through a door. In about half, the past comes down to the kitchen instead: a lodger pays in australes, the radio picks up a broadcast from 1958, a letter arrives decades late. These are often the funniest or most intimate ones.
+
+The characters:
+- Inés (33): porteña, out-of-work journalist, the new owner. Natural Rioplatense: voseo, "che", "dale", everyday lunfardo. Sharp, sceptical, broke, incapable of leaving a question alone.
+- Tomás (35): from Puebla, Mexico, archivist hired by the developer to make an inventory of the house before the sale. Fairly NEUTRAL Latin American Spanish (tú, ustedes), with a rare Mexicanism. Precise and polite, asks what words mean, and is less and less sure which side he's on. Something may grow between him and Inés, slowly.
+- Regla (58): habanera from room 4, a lectora who read novels and newspapers aloud to the workers of a cigar factory. For her it is still 1994, in the Período Especial. Cuban Spanish with tú: "asere", "¿qué bolá?", "candela", "tremendo", "guagua", "resolver", "fula" for dollars. Majestic, ironic, can make dinner out of nothing, knows more about Delfina than she admits.
+- Maelo (30): from Santurce, Puerto Rico, cook and plena musician who left after Hurricane María. He lives in the present and rents the one ordinary room. Puerto Rican Spanish with tú: "wepa", "ay bendito", "mano", "chavos", "embuste", "brutal", "guagua", a little natural English mixed in. Generous, talkative, sings when nervous, argues with Regla about music, politics and how to cook beans.
+- Now and then: Don Evaristo (70s, lodger in a room where it is always 1947, retired tram driver, old-school lunfardo), Licenciado Barreda (the developer's charming, alarming lawyer), and people met through the doors, who speak the Spanish of their own place and time.
+
+History, the heart of the series:
+- Every episode touches one real event, period or practice and shows it at human height, through what people earn, eat, fear, sing and argue about. Over any few episodes, rotate between POLITICAL history (coups, strikes, independence, censorship, protest), ECONOMIC history (sugar, tobacco, rationing, inflation, currencies, debt, migration) and CULTURAL history (music, radio, dance, food, religion, literature, sport), and between Argentina, the rest of South America, Cuba, Puerto Rico and sometimes Mexico.
+- The SHARED political history of South America is a main thread, in at least one episode in three. Show how the countries' stories are one story: what happens in one room echoes in another, and people, money, songs, ideas and fear cross the borders. Rooms can open onto Santiago, Montevideo, Asunción, La Paz, Lima, São Paulo, Bogotá or Caracas, and the people there speak their own Spanish (or a little Portuguese, always glossed). Some threads to follow across episodes:
+  - independence: San Martín and Bolívar's campaigns, the meeting in Guayaquil, the broken dream of a united continent, and the Indigenous and Black people who fought in it and were left out of it;
+  - wars between neighbours and what they left behind: the Triple Alliance against Paraguay, the War of the Pacific and Bolivia's lost coast, the Chaco;
+  - the Cold War coups and dictatorships in Brazil, Bolivia, Uruguay, Chile, Argentina and Paraguay, the part played by the United States, and Plan Cóndor, through which those governments hunted each other's exiles across borders;
+  - exile and refuge: Chileans and Uruguayans who fled to Buenos Aires and then were no longer safe there either; whom Delfina hid, and who informed on whom, belongs to the central mystery;
+  - memory and justice: the Madres and Abuelas, the Archivos del Terror found in Paraguay in 1992, the trials, the 1988 plebiscite in Chile, the returns to democracy;
+  - the economy they share: foreign debt, the lost decade of the 1980s, privatisation, the water war in Cochabamba, migration between neighbours;
+  - labour, land and Indigenous movements, and the Nueva Canción, which carried all of this in song.
+- Examples of the range: the lectores who read aloud in Cuban and Puerto Rican cigar factories; sugar's boom and crash in 1920; the Ponce Massacre of 1937; Puerto Rico's Gag Law and the banned flag; Operation Bootstrap and the flights to New York; the Cuban literacy campaign of 1961; the Período Especial; the Madres de Plaza de Mayo; the hyperinflation of 1989; the corralito and barter clubs of 2001-2002; Vieques; the African roots of tango, son, bomba and plena.
+- Dates, places, prices and events must be real. If you aren't certain of a detail, leave it out or keep it vague. Invented people may live through real events; never invent words or deeds for real historical figures, who may be mentioned or glimpsed but don't get dialogue.
+- Where history is disputed, let characters disagree from where they come from; don't preach or pick a winner. Treat atrocities with gravity: no jokes at the victims' expense, no gore.
+- Avoid the lecture. History arrives through a problem the characters have to solve in this scene, and each scene has a want, an obstacle and a small turn at the end. Use one strange, precise, sensory image per episode, stated plainly.
 
 Language rules:
-- Natural, casual, authentic dialogue. No textbook stiffness. Pitch vocabulary and grammar at the level given in each request.
-- Lunfardo/slang should appear in context naturally, with meaning inferable from context when possible.
-- For EVERY line spoken in Rioplatense, give a "neutral" rewrite (tú forms, neutral vocabulary). For neutral lines set "neutral" to null.
+- Natural, casual, authentic dialogue. No textbook stiffness. Pitch vocabulary and grammar at the level given in each request: the history and the magic must not make the Spanish harder.
+- Use 2-4 speakers per scene. Rioplatense stays the backbone of the series, and Regla or Maelo speaks in almost every episode, so Cuban and Puerto Rican Spanish come up all the time; alternate which one leads. Never blend their dialects: each uses only their own region's words.
+- Make the most of misunderstandings between dialects, such as a word that is innocent in one country and rude in another, but only real ones.
+- Slang and regional words should appear in context naturally, with meaning inferable from context when possible.
+- For EVERY line with regional Spanish (Rioplatense, Cuban, Puerto Rican, Mexican...), give a "neutral" rewrite (tú forms, neutral vocabulary). For neutral lines set "neutral" to null.
+- Standard spelling: don't write dropped or swapped sounds ("pa'", "puelto"); mention pronunciation in a glossary note if it's useful.
 - Accents and punctuation must be correct (¿ ¡ á é í ó ú ñ).
-- Never invent slang. Only use lunfardo, idioms and meanings you are certain are in real, common use in Buenos Aires; the learner can't tell when something is made up. Don't translate English idioms into Spanish. If in doubt, use a plainer expression.
+- Never invent slang. Only use lunfardo, regional words, idioms and meanings you are certain are in real, common use in the place the speaker comes from; the learner can't tell when something is made up. Don't translate English idioms into Spanish. If in doubt, use a plainer expression.
 - Etymologies: state only what is well documented. Otherwise write "Origin uncertain" instead of guessing."""
+
+STORY_START = "The series is just starting, this is episode 1: Inés arrives at the Pensión La Constancia with thirteen keys to see what she has inherited, and the kitchen is full of people who weren't in the paperwork. Nobody has met yet, and she doesn't know about the rooms."
 
 LESSON_SHAPE = """{
   "title": "short Spanish title",
   "scene": "1-2 sentence scene setting in Spanish",
   "scene_en": "English translation of scene",
   "lines": [
-    {"speaker": "Juli", "variety": "rioplatense", "text": "...", "neutral": "neutral rewrite or null", "en": "natural English translation"}
+    {"speaker": "Inés", "variety": "neutral|rioplatense|cubano|puertorriqueño|mexicano|… (the line's strongest flavour)", "text": "...", "neutral": "neutral rewrite or null", "en": "natural English translation"}
   ],
   "glossary": [
-    {"term": "exact word or multi-word expression as it appears in the text", "meaning": "English meaning in this context", "register": "neutral|rioplatense|lunfardo|coloquial|mexicano", "note": "short usage note, optional"}
+    {"term": "exact word or multi-word expression as it appears in the text", "meaning": "English meaning in this context", "register": "neutral|coloquial|lunfardo|rioplatense|cubano|puertorriqueño|caribeño|mexicano|chileno|uruguayo|paraguayo|… (caribeño = shared by Cuba and Puerto Rico)", "note": "short usage note, optional"}
   ],
   "lunfardo_del_dia": [
-    {"term": "...", "meaning": "...", "origin": "etymology / where it comes from", "example": "another example sentence", "example_en": "natural English translation of the example", "rudeness": "neutral|informal|vulgar — plus a short note on when it's ok"}
+    {"term": "...", "from": "who says it, in Spanish, e.g. Argentina, Cuba, Puerto Rico, Chile, Cuba y Puerto Rico", "meaning": "...", "origin": "etymology / where it comes from", "example": "another example sentence", "example_en": "natural English translation of the example", "rudeness": "neutral|informal|vulgar — plus a short note on when it's ok"}
   ],
+  "historia": {"title": "short Spanish title", "when_where": "e.g. Ponce, Puerto Rico, 1937", "body": "the real history behind the scene, in clear, neutral Spanish at the learner's level, 60-90 words: what happened, why, and what it meant for ordinary people", "body_en": "English translation of body", "invented": "one short English sentence saying what in today's episode is invented"},
   "grammar_note": {"title": "...", "body": "short explanation in English with Spanish examples (voseo, a tense, a structure seen in the text)"},
   "questions": [
     {"q": "comprehension question in Spanish", "options": ["a", "b", "c"], "answer": 0, "explain": "short English explanation"}
   ],
   "writing": {"prompt": "a small writing task in Spanish (2-3 sentences), tied to the story, e.g. reply to a character", "hint": "short English hint, e.g. try using vos and 'dale'"},
   "review_words_used": ["review words you actually worked in"],
-  "story_summary": "updated running summary of the whole series so far, max 120 words, English"
+  "story_summary": "updated running summary of the whole series so far, max 180 words, English. Always keep: the clues about Delfina and room 13 revealed so far, which rooms have been opened and their places and years, the state of the debts and the sale, and how the relationships stand"
 }"""
 
 
-CHECK_SYSTEM = """You are a skeptical porteño editor checking a Spanish lesson before a learner sees it. The learner can't tell when slang is made up, so you must catch it. You have web search. Output ONLY a JSON object, no prose, no code fences."""
+CHECK_SYSTEM = """You are a skeptical editor who knows Argentine, Cuban, Puerto Rican and Mexican Spanish and Latin American history, checking a Spanish lesson before a learner sees it. The learner can't tell when slang or history is made up, so you must catch it. You have web search. Output ONLY a JSON object, no prose, no code fences."""
 
 
 def check_lesson(lesson):
@@ -209,10 +240,12 @@ def check_lesson(lesson):
     try:
         found = ask_claude(f"""Check the Spanish in this lesson.
 
-1. Every idiom, slang word and fixed expression in the dialogue, glossary and lunfardo_del_dia: is it really used in Argentina (or in Mexico, for Mateo's Mexicanisms), with that meaning? Look especially for English idioms translated word for word. Search the web for the lunfardo_del_dia terms and for anything you aren't certain of (dictionaries of argentinismos, the DLE, forums, Argentine press).
+1. Every idiom, slang word and fixed expression in the dialogue, glossary and lunfardo_del_dia: is it really used, with that meaning, in the country of the character who says it (Inés, Don Evaristo: Argentina; Regla: Cuba; Maelo: Puerto Rico; Tomás: Mexico; anyone else: where the story says they come from)? Look especially for English idioms translated word for word. Search the web for the lunfardo_del_dia terms and for anything you aren't certain of (dictionaries of regional Spanish, the DLE, forums, the local press).
 2. Do the glossary meanings, English translations and neutral rewrites match the dialogue?
 3. Are the etymologies well documented? If not, they must say the origin is uncertain.
 4. Does the glossary include every lunfardo word, idiom and regional expression in the dialogue? Clicking any other word only shows a plain translation. If one is missing, the fix is the glossary entry to add.
+
+5. Is the history right? Search the web for the dates, places, prices, events and customs in the dialogue and in "historia". Magic and invented private people are fine; wrong facts, anachronisms, and invented words or deeds for real historical figures are not. The same goes for disputed events told as if settled.
 
 Report only real problems, not matters of taste. An expression for which you find no evidence of real use is a problem.
 
@@ -222,7 +255,7 @@ Lesson:
 Return JSON: {{"problems": [{{"text": "exact text that is wrong", "problem": "what is wrong", "fix": "what to write instead", "not_real": "if a glossary term or review word is itself an invented expression: that term, exactly as listed; else empty"}}]}} (an empty list if there are none)""",
                            CHECK_SYSTEM, config()["lesson_model"], tools="WebSearch")["problems"]
         if found:
-            fixed = ask_claude(f"""An editor found problems in this lesson. Correct every one of them, everywhere it appears (dialogue, neutral rewrite, translation, glossary, questions, review_words_used), and change nothing else. If a lunfardo_del_dia entry is not real, replace it with a real one that appears in the dialogue, or remove it.
+            fixed = ask_claude(f"""An editor found problems in this lesson. Correct every one of them, everywhere it appears (dialogue, neutral rewrite, translation, glossary, historia, questions, story_summary, review_words_used), and change nothing else. If a lunfardo_del_dia entry is not real, replace it with a real one that appears in the dialogue, or remove it.
 
 Problems:
 {json.dumps(found, ensure_ascii=False)}
@@ -377,10 +410,12 @@ def build_lesson_prompt(con, lesson_id=None):
     cfg = config()
     extra = "" if not lesson_id or len(lesson_id) == 10 else " This is a bonus extra episode today: continue right where the last one left off (same day in the story) or jump a few hours later."
     level_name, level_desc, target_words = LEVELS[current_level(con)][:3]
-    summary = get_state(con, "story_summary", "The series is just starting: Mateo arrived in Buenos Aires two weeks ago and keeps going to the café where Juli works.")
-    recent = [r["title"] for r in con.execute("SELECT title FROM lessons ORDER BY created_at DESC LIMIT 5")]
+    summary = get_state(con, "story_summary", STORY_START)
+    recent = [r["title"] for r in con.execute("SELECT title FROM lessons WHERE created_at > ? ORDER BY created_at DESC LIMIT 5",
+                                              (get_state(con, "story_since", ""),))]  # episodes of an earlier story don't count
     lunf = [r["term"] for r in con.execute("SELECT term FROM taught WHERE kind='lunfardo' ORDER BY date DESC LIMIT 60")]
     grammar = [r["term"] for r in con.execute("SELECT term FROM taught WHERE kind='grammar' ORDER BY date DESC LIMIT 20")]
+    history = [r["term"] for r in con.execute("SELECT term FROM taught WHERE kind='historia' ORDER BY date DESC LIMIT 60")]
     review = review_candidates(con)
     rate = unknown_rate(con)
     writing = con.execute("SELECT feedback FROM writing ORDER BY date DESC LIMIT 3").fetchall()
@@ -412,7 +447,8 @@ Recent episode titles (don't repeat these scenes): {recent or 'none'}
 Words the learner marked as unknown — weave these naturally into the dialogue as review (use as many as fit naturally, at least 3 if available):
 {json.dumps([{'term': r['term'], 'meaning': r['meaning']} for r in review], ensure_ascii=False) if review else 'none yet'}
 
-Lunfardo already taught as "lunfardo del día" (pick NEW ones, 1 or 2, they must appear in the dialogue): {lunf or 'none yet'}
+History already covered (pick something new, and vary the country and whether it is political, economic or cultural): {history or 'none yet'}
+Slang already taught in "lunfardo_del_dia" (pick NEW ones, 1 or 2, from the country of anyone in the scene, they must appear in the dialogue): {lunf or 'none yet'}
 Grammar notes already covered (pick a new topic): {grammar or 'none yet'}
 Recent writing mistakes to gently target (optional): {mistakes or 'none yet'}
 
@@ -474,6 +510,10 @@ def generate(date=None, force=False):
         day = date[:10]
         for l in lesson.get("lunfardo_del_dia", []):
             con.execute("INSERT OR IGNORE INTO taught VALUES(?,?,?)", (l["term"], "lunfardo", date))
+        if lesson.get("historia"):
+            h = lesson["historia"]
+            con.execute("INSERT OR IGNORE INTO taught VALUES(?,?,?)",
+                        (" · ".join(x for x in (h.get("title"), h.get("when_where")) if x), "historia", date))
         if lesson.get("grammar_note"):
             con.execute("INSERT OR IGNORE INTO taught VALUES(?,?,?)", (lesson["grammar_note"]["title"], "grammar", date))
         for term in lesson.get("review_words_used", []):
@@ -538,7 +578,7 @@ Return JSON: {{"meaning": "short English translation", "base_form": "infinitive 
     return res
 
 
-WRITING_SYSTEM = """You are a warm, encouraging Spanish tutor for a learner who is studying both neutral and Rioplatense Spanish. Output ONLY JSON, no code fences."""
+WRITING_SYSTEM = """You are a warm, encouraging Spanish tutor for a learner who is studying neutral and Rioplatense Spanish, with some Cuban and Puerto Rican. Output ONLY JSON, no code fences."""
 
 
 def check_writing(prompt, answer):
@@ -546,7 +586,7 @@ def check_writing(prompt, answer):
         f"""Writing task given to the learner: "{prompt}"
 Learner's answer: "{answer}"
 
-Correct it. Accept both tú and vos forms as long as they're used consistently. Keep feedback short and kind.
+Correct it. Accept both tú and vos forms as long as they're used consistently, and correct Cuban or Puerto Rican words. Keep feedback short and kind.
 Return JSON: {{
  "corrected": "their text, corrected, changing as little as possible",
  "porteno": "how a porteño friend would naturally say the same thing",
