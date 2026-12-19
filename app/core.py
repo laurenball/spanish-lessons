@@ -501,10 +501,10 @@ def translate_words(lesson):
     for attempt in range(2):  # the answer is long, and now and then it comes back as broken JSON
         try:
             res = ask_claude(f"""For every line, translate each word in "words" as it is used in that line.
-    Glossary already shown to the learner, to stay consistent with: {json.dumps([[g["term"], g.get("meaning")] for g in lesson["glossary"]], ensure_ascii=False)}
-    Lines: {json.dumps(lines, ensure_ascii=False)}
+Glossary already shown to the learner, to stay consistent with: {json.dumps([[g["term"], g.get("meaning")] for g in lesson["glossary"]], ensure_ascii=False)}
+Lines: {json.dumps(lines, ensure_ascii=False)}
 
-    Return JSON, with line numbers as keys: {{"0": {{"word": ["short English translation", "infinitive or dictionary form if different, else empty"]}}}}""",
+Return JSON, with line numbers as keys: {{"0": {{"word": ["short English translation", "infinitive or dictionary form if different, else empty"]}}}}""",
                              TRANSLATE_SYSTEM, config()["quick_model"])
             return [{norm(w): {"meaning": t[0], "base_form": t[1] if len(t) > 1 else ""}
                      for w, t in res.get(str(i), {}).items() if isinstance(t, list) and t and t[0]}
