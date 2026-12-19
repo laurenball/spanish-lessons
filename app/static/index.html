@@ -193,7 +193,8 @@ function renderLesson() {
     ${L.historia ? `<div class="card"><h2>La historia real · ${esc(L.historia.title)}</h2>
       ${L.historia.when_where ? `<div class="hint">${esc(L.historia.when_where)}</div>` : ''}
       <p style="margin:8px 0">${esc(L.historia.body)}</p>
-      ${L.historia.body_en ? `<details class="hint"><summary>English</summary><p style="margin:6px 0">${esc(L.historia.body_en)}</p></details>` : ''}
+      ${L.historia.hoy ? `<p style="margin:8px 0"><b>Y hoy:</b> ${esc(L.historia.hoy)}</p>` : ''}
+      ${L.historia.body_en ? `<details class="hint"><summary>English</summary><p style="margin:6px 0">${esc(L.historia.body_en)}</p>${L.historia.hoy_en ? `<p style="margin:6px 0">${esc(L.historia.hoy_en)}</p>` : ''}</details>` : ''}
       ${L.historia.invented ? `<p class="hint" style="margin:8px 0 0">🗝 ${esc(L.historia.invented)}</p>` : ''}</div>` : ''}
     ${L.grammar_note ? `<div class="card"><h2>Gramática · ${esc(L.grammar_note.title)}</h2><div style="white-space:pre-line">${esc(L.grammar_note.body)}</div></div>` : ''}
     <div class="card"><h2>¿Entendiste?</h2>${(L.questions || []).map((q, i) => `
@@ -369,7 +370,7 @@ setInterval(() => {
 }, 250);
 function pickVoice(l) {
   const prefs = l.variety === 'rioplatense' ? ['es-AR', 'es-UY', 'es-MX', 'es-US', 'es-ES'] : ['es-MX', 'es-US', 'es-419', 'es-ES'];
-  const female = /Inés|Regla|Delfina|Juli|Caro/.test(l.speaker);
+  const female = /Inés|Regla|Delfina|Ercilia|Juli|Caro/.test(l.speaker);
   for (const p of prefs) {
     const vs = voices.filter(v => v.lang.replace('_', '-') === p);
     if (vs.length) return vs.find(v => female === /Paulina|Mónica|Flo|Sandy|Shelley|Grandma|Isabela|Elena/.test(v.name)) || vs[0];
